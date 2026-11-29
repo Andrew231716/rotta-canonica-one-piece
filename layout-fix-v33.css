@@ -248,14 +248,35 @@ html[data-active-section="characters"] .wanted-face img,
   object-position:center center!important;
   filter:contrast(1.04) saturate(1.05)!important;
 }
+html[data-active-section="characters"] .wanted-dossier-poster,
+.wanted-dossier-poster{
+  max-width:min(100%,300px)!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  overflow:visible!important;
+}
 html[data-active-section="characters"] .wanted-dossier-poster img,
 .wanted-dossier-poster img,
 .wanted-dossier-poster .character-portrait{
   aspect-ratio:4/5!important;
   width:100%!important;
+  max-height:min(52dvh,420px)!important;
+  height:auto!important;
   object-fit:contain!important;
   object-position:center center!important;
   background:linear-gradient(180deg,#efe0c0,#d8c094)!important;
+}
+@media (max-width:920px){
+  .modal-layer:has(.wanted-dossier) .modal,
+  .modal-layer:has(.character-detail) .modal{
+    scroll-padding-top:12px!important;
+  }
+  .wanted-dossier{
+    grid-template-columns:1fr!important;
+  }
+  .wanted-dossier-poster{
+    max-width:min(78vw,280px)!important;
+  }
 }
 @media (max-width:920px){
   .wanted-toolbar,

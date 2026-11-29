@@ -231,7 +231,12 @@ function modal(body){
  document.body.insertAdjacentHTML('beforeend',`<div class="modal-layer" data-action="modal-close-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Scheda o impostazioni" tabindex="-1">${body}</div></div>`);
  document.getElementById('app')?.setAttribute('inert','');
  const dialog=document.querySelector('.modal-layer .modal');
- (dialog?.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled])')||dialog)?.focus();
+ if(dialog){
+  dialog.scrollTop=0;
+  const focusEl=dialog.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled])')||dialog;
+  focusEl.focus({preventScroll:true});
+  requestAnimationFrame(()=>{dialog.scrollTop=0});
+ }
 }
 function closeModal(returnFocus=true){
  document.querySelector('.modal-layer')?.remove();
