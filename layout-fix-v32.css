@@ -251,20 +251,25 @@
     overflow:hidden!important;
   }
   html[data-active-section="path"] .tool-tile-copy b{
-    font-size:15px!important;
+    font-size:13.5px!important;
     line-height:1.2!important;
+    letter-spacing:-.15px!important;
     hyphens:none!important;
     -webkit-hyphens:none!important;
-    overflow-wrap:anywhere!important;
-    word-break:normal!important;
+    overflow-wrap:normal!important;
+    word-break:keep-all!important;
+    white-space:nowrap!important;
   }
   html[data-active-section="path"] .tool-tile-copy small{
-    font-size:11px!important;
+    font-size:10.5px!important;
     line-height:1.3!important;
   }
   html[data-active-section="path"] .tool-tile-icon{
-    width:48px!important;
-    height:48px!important;
+    width:42px!important;
+    height:42px!important;
+  }
+  html[data-active-section="path"] .tool-tile-chevron{
+    font-size:18px!important;
   }
   .hero-strip,
   .home-strip,
