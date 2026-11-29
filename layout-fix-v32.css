@@ -132,8 +132,12 @@
     white-space:nowrap!important;
     overflow:hidden!important;
     text-overflow:ellipsis!important;
-    font-size:12px!important;
+    font-size:11px!important;
     line-height:1.2!important;
+  }
+  .route-sagas,
+  .section-shell.route-sagas{
+    overflow:hidden!important;
   }
   .route-filter-toggles .switch,
   .route-sagas .switch{
@@ -170,21 +174,56 @@
     mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);
     -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);
   }
+  /* Keep decorative compass inside the stage; never over the footnote */
+  .gl-atlas-compass,
+  .gl-atlas-compass.map-compass,
+  .map-board .map-compass{
+    display:none!important;
+  }
+  .map-board:before{opacity:.06!important;width:110px!important;height:110px!important}
+  .gl-atlas-shell,
+  .section-shell.gl-atlas-shell{
+    margin-bottom:18px!important;
+    padding-bottom:8px!important;
+    overflow:visible!important;
+  }
   .gl-atlas-footnote,
   .map-bottom.gl-atlas-footnote{
-    margin-bottom:12px!important;
-    padding-bottom:8px!important;
+    position:relative!important;
+    z-index:2!important;
+    margin:14px 0 20px!important;
+    padding:10px 4px 12px!important;
+    max-width:100%!important;
+    align-items:flex-start!important;
+  }
+  .gl-atlas-footnote span,
+  .map-bottom.gl-atlas-footnote span{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    line-height:1.35!important;
   }
 }
 
-/* ---- Wanted posters: room to scroll fully above nav ---- */
+/* ---- Wanted posters + Altro list: room to scroll fully above nav ---- */
 @media (max-width:920px){
   .wanted-board.character-grid,
   .wanted-board{
-    padding-bottom:28px!important;
-    margin-bottom:8px!important;
+    padding-bottom:40px!important;
+    margin-bottom:16px!important;
   }
-  .wanted-section{
+  .wanted-section,
+  .character-section{
+    padding-bottom:36px!important;
+  }
+  html[data-active-section="more"] .section-shell,
+  html[data-active-section="more"] .paper-panel,
+  html[data-active-section="characters"] .section-shell{
+    margin-bottom:12px!important;
+  }
+  html[data-active-section="more"] .footer-sea,
+  html[data-active-section="characters"] .footer-sea,
+  html[data-active-section="map"] .footer-sea{
+    margin-top:8px!important;
     padding-bottom:24px!important;
   }
 }
