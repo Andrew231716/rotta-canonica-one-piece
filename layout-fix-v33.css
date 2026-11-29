@@ -228,7 +228,35 @@
   }
 }
 
-/* ========== Personaggi toolbar / ORDINA clearance ========== */
+/* ========== Personaggi: full-body visible, no crop ========== */
+html[data-active-section="characters"] .wanted-face,
+.wanted-face{
+  aspect-ratio:4/5!important;
+  background:
+    linear-gradient(180deg,#efe0c0,#d8c094)!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+}
+html[data-active-section="characters"] .wanted-face img,
+.wanted-face img{
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  filter:contrast(1.04) saturate(1.05)!important;
+}
+html[data-active-section="characters"] .wanted-dossier-poster img,
+.wanted-dossier-poster img,
+.wanted-dossier-poster .character-portrait{
+  aspect-ratio:4/5!important;
+  width:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  background:linear-gradient(180deg,#efe0c0,#d8c094)!important;
+}
 @media (max-width:920px){
   .wanted-toolbar,
   .character-toolbar.wanted-toolbar{
@@ -294,13 +322,64 @@
     align-items:center!important;
     min-width:0!important;
   }
+  /* Beat v29 anime 2-col specificity; one poster per phone row */
+  html[data-visual-style="anime"] .wanted-board.character-grid,
+  html[data-active-section="characters"] .wanted-board.character-grid,
+  html[data-active-section="characters"] .wanted-board,
+  .wanted-board.character-grid,
+  .wanted-board{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:16px!important;
+    max-width:440px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    padding-bottom:48px!important;
+    flex-direction:unset!important;
+  }
+  html[data-active-section="characters"] .wanted-frame,
+  .wanted-frame{
+    padding:16px 14px 18px!important;
+  }
+  html[data-visual-style="anime"] .wanted-face,
+  html[data-active-section="characters"] .wanted-face,
+  .wanted-face{
+    aspect-ratio:4/5!important;
+    min-height:min(68vw, 360px)!important;
+    max-height:none!important;
+    height:auto!important;
+  }
+  .wanted-name{
+    font-size:clamp(16px,4.6vw,20px)!important;
+  }
+  .wanted-alias,
+  .wanted-meta{
+    font-size:13px!important;
+  }
+  .wanted-dossier-poster{
+    max-width:min(100%,360px)!important;
+  }
   html[data-active-section="characters"] .main{
-    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 200px)!important;
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 220px)!important;
   }
   .wanted-board,
   .wanted-section,
   .character-section{
-    padding-bottom:36px!important;
+    padding-bottom:48px!important;
+  }
+}
+@media (min-width:651px) and (max-width:920px){
+  html[data-visual-style="anime"] .wanted-board.character-grid,
+  html[data-active-section="characters"] .wanted-board.character-grid,
+  html[data-active-section="characters"] .wanted-board,
+  .wanted-board.character-grid,
+  .wanted-board{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    max-width:720px!important;
+  }
+  html[data-active-section="characters"] .wanted-face,
+  .wanted-face{
+    min-height:260px!important;
   }
 }
 

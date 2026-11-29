@@ -89,7 +89,7 @@ function characterAliasReady(c){return !blocked(c.unlock)&&!!c.alias&&!blocked(c
 function characterAliasLabel(c){return characterAliasReady(c)?c.alias:c.role}
 function characterCollected(c){return !blocked(c.unlock)&&(extra.characterFavorites||[]).includes(c.id)}
 function characterIsNew(c){return !blocked(c.unlock)&&!wantedSeen.has(c.id)&&!characterCollected(c)}
-function wantedPosterSrc(c){return '/assets/characters/'+c.id+'.webp'}
+function wantedPosterSrc(c){return '/assets/character-scenes/'+c.id+'.webp'}
 function sortedCharacters(){
  const list=CHARACTERS.slice();
  if(characterSort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'it'));
