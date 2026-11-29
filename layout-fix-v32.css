@@ -1,0 +1,204 @@
+/* Rotta Canonica v32 — layout fixes from user screenshots
+   Home filters, bottom nav clearance, atlas ribbon clip, Wanted grid, Altro icon. */
+
+/* ---- Bottom nav: never clip labels; always clear content ---- */
+@media (max-width:920px){
+  .mobile-nav{
+    padding-top:6px!important;
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+    min-height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+    align-items:flex-start!important;
+    box-sizing:border-box!important;
+  }
+  .mobile-nav button{
+    min-height:52px!important;
+    padding:4px 2px 6px!important;
+    gap:2px!important;
+    overflow:visible!important;
+  }
+  .mobile-nav button span{
+    display:block!important;
+    line-height:1.15!important;
+    max-width:100%!important;
+    overflow:visible!important;
+    white-space:nowrap!important;
+    font-size:clamp(8px,2.4vw,10px)!important;
+  }
+  .main{
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 148px)!important;
+  }
+  html[data-active-section="path"] .main,
+  html[data-active-section="map"] .main,
+  html[data-active-section="episodes"] .main,
+  html[data-active-section="recover"] .main{
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 160px)!important;
+  }
+  html[data-active-section="characters"] .main,
+  html[data-active-section="more"] .main,
+  html[data-active-section="journal"] .main,
+  html[data-active-section="achievements"] .main,
+  html[data-active-section="settings"] .main,
+  html[data-active-section="filler"] .main,
+  html[data-active-section="stats"] .main{
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 180px)!important;
+  }
+  .wanted-board,
+  .character-section,
+  .gl-atlas-shell,
+  .captains-deck,
+  .route-sagas,
+  .arc-list{
+    padding-bottom:18px!important;
+  }
+  #toast{
+    bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important;
+  }
+}
+
+/* ---- Altro treasure: kill fringe / glow bleed ---- */
+.mobile-more-wrap{
+  display:grid;place-items:center;
+  width:30px;height:30px;flex:none;
+  overflow:hidden;border-radius:8px;
+}
+.mobile-nav .mobile-more-art,
+.mobile-nav .mobile-more-wrap .mobile-art{
+  width:26px!important;height:26px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  filter:none!important;
+  transform:scale(.92)!important;
+  mix-blend-mode:normal!important;
+}
+.mobile-nav button[data-tab="more"].active{
+  overflow:visible!important;
+}
+
+/* ---- Home saga filters: no overlap / truncation ---- */
+@media (max-width:650px){
+  .route-sagas-head.section-header,
+  .route-sagas > .section-header{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:10px!important;
+  }
+  .route-sagas-head > div:first-child,
+  .route-sagas > .section-header > div:first-child{
+    width:100%!important;max-width:100%!important;
+  }
+  .section-extra.route-filters,
+  .route-sagas .section-extra,
+  .route-sagas-head .section-extra,
+  .section-header.route-sagas-head .section-extra{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    max-width:100%!important;
+    gap:8px!important;
+    align-items:stretch!important;
+    text-align:left!important;
+    flex:1 1 100%!important;
+  }
+  .route-filters .search-box,
+  .route-sagas .section-extra .search-box{
+    width:100%!important;
+    flex:none!important;
+    min-width:0!important;
+  }
+  .route-filter-toggles{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  .route-filter-toggles .switch-holder,
+  .route-sagas .switch-holder{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    min-width:0!important;
+    width:100%!important;
+    padding:8px 10px!important;
+    margin:0!important;
+    position:relative!important;
+    z-index:1!important;
+  }
+  .route-filter-toggles .switch-holder span,
+  .route-sagas .switch-holder span{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    font-size:12px!important;
+    line-height:1.2!important;
+  }
+  .route-filter-toggles .switch,
+  .route-sagas .switch{
+    flex:none!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+}
+
+/* ---- Atlas: stop saga banner text being clipped ("…basta") ---- */
+.gl-atlas-panel-art-wrap{
+  min-height:148px!important;
+  overflow:hidden;
+  background:#0B3A4F;
+}
+.gl-atlas-panel-scene{
+  height:148px!important;
+  width:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  background:linear-gradient(180deg,#1a5a72,#0B3A4F);
+}
+.gl-atlas-panel-stamp{
+  z-index:3;
+  left:10px!important;
+  top:10px!important;
+}
+@media (max-width:650px){
+  .gl-atlas-panel-art-wrap{min-height:120px!important}
+  .gl-atlas-panel-scene{height:120px!important}
+  .gl-atlas-rail{
+    padding-bottom:10px!important;
+    margin-bottom:4px!important;
+    mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);
+    -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);
+  }
+  .gl-atlas-footnote,
+  .map-bottom.gl-atlas-footnote{
+    margin-bottom:12px!important;
+    padding-bottom:8px!important;
+  }
+}
+
+/* ---- Wanted posters: room to scroll fully above nav ---- */
+@media (max-width:920px){
+  .wanted-board.character-grid,
+  .wanted-board{
+    padding-bottom:28px!important;
+    margin-bottom:8px!important;
+  }
+  .wanted-section{
+    padding-bottom:24px!important;
+  }
+}
+
+/* ---- Captains deck / home mid sections ---- */
+@media (max-width:650px){
+  .captains-deck{
+    margin-bottom:18px!important;
+    padding-bottom:14px!important;
+  }
+  .hero-strip,
+  .home-strip,
+  .atlas-strip,
+  .scene-strip{
+    padding-right:12px!important;
+  }
+}
