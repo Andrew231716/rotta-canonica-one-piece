@@ -9,7 +9,12 @@ module.exports=async function handler(req,res){
  const steps=[];
  try{
   const {Client}=require('pg');
-  const client=new Client({connectionString:conn,ssl:{rejectUnauthorized:false}});
+  // Supabase pooler often presents a cert chain Node rejects; disable verification for this admin path only.
+  const cleaned=String(conn).replace(/[?&]ssl(mode)?=[^&]*/gi,'').replace(/[?&]sslrootcert=[^&]*/gi,'');
+  const client=new Client({
+   connectionString:cleaned+(cleaned.includes('?')?'&':'?')+'sslmode=no-verify',
+   ssl:{rejectUnauthorized:false}
+  });
   await client.connect();
   steps.push('connected');
   try{
