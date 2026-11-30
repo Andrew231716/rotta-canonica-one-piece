@@ -40,6 +40,8 @@ function saveExtra(){return writeLocal(EXTRA_KEY,extra)}
 function saveAll(){save();saveExtra()}
 let episodeQuery='',episodeFilter='canon',episodeSaga='all',episodePage=1,catalog={};
 let pageMode='default';
+let episodeSelectMode=false;
+const episodeSelected=new Set();
 const PAGE_SIZE=30;
 const MIXED_REVIEW=[61,100,101,226,628]; // segnalazioni editoriali da verificare, NON un elenco esaustivo
 const MIXED_REVIEW_SET=new Set(MIXED_REVIEW);
@@ -147,13 +149,35 @@ function episodeView(){let items=availableEpisodeNumbers(),query=episodeQuery.to
  <div class="episode-filters"><label class="search-box">${icon('search')}<input id="episode-search" type="search" autocomplete="off" placeholder="Numero, titolo o arco…" value="${cleanText(episodeQuery)}"></label>
  <label>Tipo<select id="episode-filter"><option value="canon" ${episodeFilter==='canon'?'selected':''}>Percorso senza filler</option><option value="all" ${episodeFilter==='all'?'selected':''}>Tutti</option><option value="filler" ${episodeFilter==='filler'?'selected':''}>Filler</option><option value="mixed" ${episodeFilter==='mixed'?'selected':''}>Misti</option><option value="unverified" ${episodeFilter==='unverified'?'selected':''}>Uscite da verificare</option><option value="unwatched" ${episodeFilter==='unwatched'?'selected':''}>Da vedere</option><option value="watched" ${episodeFilter==='watched'?'selected':''}>Già visti</option><option value="favorites" ${episodeFilter==='favorites'?'selected':''}>Preferiti</option></select></label>
  <label>Saga<select id="episode-saga"><option value="all">Tutte le saghe</option>${SAGA_GROUPS.map(g=>`<option value="${cleanText(g.name)}" ${episodeSaga===g.name?'selected':''}>${cleanText(g.name)}</option>`).join('')}</select></label></div>
+ <div class="episode-bulk" aria-label="Segna più episodi">
+  <div class="episode-bulk-range">
+   <b>Segna un blocco</b>
+   <label class="episode-bulk-field">Da<input id="bulk-from" type="number" min="1" max="${MAX}" inputmode="numeric" placeholder="1" aria-label="Episodio iniziale"></label>
+   <label class="episode-bulk-field">A<input id="bulk-to" type="number" min="1" max="${MAX}" inputmode="numeric" placeholder="${MAX}" aria-label="Episodio finale"></label>
+   <button class="button small primary" data-action="bulk-mark-watched">Segna visti</button>
+   <button class="button small secondary" data-action="bulk-mark-unwatched">Da vedere</button>
+  </div>
+  <button class="button small ${episodeSelectMode?'primary':'secondary'}" data-action="episode-select-mode" aria-pressed="${episodeSelectMode}">${episodeSelectMode?'Chiudi selezione':'Selezione multipla'}</button>
+ </div>
+ ${episodeSelectMode?`<div class="episode-bulk-bar" role="toolbar" aria-label="Azioni selezione">
+  <span><b>${episodeSelected.size}</b> selezionati</span>
+  <button class="button small secondary" data-action="bulk-select-visible">Visibili</button>
+  <button class="button small primary" data-action="bulk-selected-watched" ${episodeSelected.size?'':'disabled'}>Segna visti</button>
+  <button class="button small secondary" data-action="bulk-selected-unwatched" ${episodeSelected.size?'':'disabled'}>Da vedere</button>
+  <button class="button small secondary" data-action="bulk-select-clear" ${episodeSelected.size?'':'disabled'}>Svuota</button>
+ </div>`:''}
  <div class="result-hint">${count} risultati · ${Math.min(shown.length,count)} mostrati <button class="inline-link" data-action="go-next">${icon('play')} Prossimo: ${next||'completato'}</button></div>
- <div class="episode-list">${shown.map(n=>episodeListItem(n)).join('')||'<div class="empty">Nessun episodio trovato. <button class="button small secondary" data-action="clear-episode-filters">Mostra tutti gli episodi</button></div>'}</div>
+ <div class="episode-list ${episodeSelectMode?'is-selecting':''}">${shown.map(n=>episodeListItem(n)).join('')||'<div class="empty">Nessun episodio trovato. <button class="button small secondary" data-action="clear-episode-filters">Mostra tutti gli episodi</button></div>'}</div>
  ${shown.length<count?`<button class="button secondary show-more" data-action="episodes-more">Carica altri episodi (${count-shown.length} rimasti)</button>`:''}
  </div>`}
 function episodeListItem(n){const x=epInfo(n),lock=blocked(n),fave=extra.favorites.includes(n),done=watched.has(n),status=x.status;
  const titleLabel=lock?`Episodio ${n}`:(x.title&&x.title!==`Episodio ${n}`?cleanText(x.title):`Episodio ${n}`);
- return `<article class="ep-list-item ${done?'is-done':''} ${status==='filler'?'is-filler':''}"><div class="ep-list-num">${n}</div><div class="ep-list-copy"><b>${titleLabel}</b><span>${lock?'Contenuti protetti':cleanText(x.arc)} · <span class="ep-tag ${status}">${epStatusLabel(status)}</span>${!lock&&x.chapter?` · Cap. ${cleanText(x.chapter)}`:''}${(!x.title||x.title===`Episodio ${n}`)?` · <em class="ep-missing">titolo da catalogare</em>`:''}</span></div><div class="ep-list-actions"><button class="icon-action ${fave?'selected':''}" aria-label="${fave?'Rimuovi dai':'Aggiungi ai'} preferiti episodio ${n}" data-action="favorite" data-ep="${n}">★</button><button class="icon-action ${done?'selected':''}" aria-label="${done?'Segna da vedere':'Segna visto'} episodio ${n}" data-action="episode" data-ep="${n}" ${status==='filler'||status==='unverified'?'disabled title="Non inserito nel percorso verificato"':''}>${done?'✓':'○'}</button><button class="mini-detail" data-action="detail" data-ep="${n}" aria-label="Apri scheda episodio ${n}">Scheda ›</button></div></article>`}
+ const selected=episodeSelected.has(n);
+ const markable=status!=='filler'&&status!=='unverified';
+ const selectBtn=episodeSelectMode
+  ?`<button class="ep-select-check ${selected?'is-on':''}" type="button" data-action="episode-select-one" data-ep="${n}" aria-pressed="${selected}" aria-label="${selected?'Deseleziona':'Seleziona'} episodio ${n}" ${markable?'':'disabled'}>${selected?'☑':'☐'}</button>`
+  :'';
+ return `<article class="ep-list-item ${done?'is-done':''} ${status==='filler'?'is-filler':''} ${selected?'is-selected':''}">${selectBtn}<div class="ep-list-num">${n}</div><div class="ep-list-copy"><b>${titleLabel}</b><span>${lock?'Contenuti protetti':cleanText(x.arc)} · <span class="ep-tag ${status}">${epStatusLabel(status)}</span>${!lock&&x.chapter?` · Cap. ${cleanText(x.chapter)}`:''}${(!x.title||x.title===`Episodio ${n}`)?` · <em class="ep-missing">titolo da catalogare</em>`:''}</span></div><div class="ep-list-actions"><button class="icon-action ${fave?'selected':''}" aria-label="${fave?'Rimuovi dai':'Aggiungi ai'} preferiti episodio ${n}" data-action="favorite" data-ep="${n}">★</button><button class="icon-action ${done?'selected':''}" aria-label="${done?'Segna da vedere':'Segna visto'} episodio ${n}" data-action="episode" data-ep="${n}" ${!markable||episodeSelectMode?'disabled title="'+(episodeSelectMode?'Usa la selezione multipla':'Non inserito nel percorso verificato')+'"':''}>${done?'✓':'○'}</button>${episodeSelectMode?'':`<button class="mini-detail" data-action="detail" data-ep="${n}" aria-label="Apri scheda episodio ${n}">Scheda ›</button>`}${!episodeSelectMode&&markable?`<button class="mini-detail ep-until" data-action="bulk-mark-until" data-ep="${n}" aria-label="Segna visti fino all’episodio ${n}">Fino a qui</button>`:''}</div></article>`}
 function episodeDetail(n){const x=epInfo(n),lock=blocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
  const defaultP=lock?'Questa informazione è nascosta dalla modalità antispoiler.':x.summary||(x.summaryStatus==='missing-source-section'?'La scheda italiana non riporta una sinossi disponibile.':'Sinossi non ancora verificata nel catalogo. Puoi registrare qui le tue note personali.');
  const chapterLabel=lock?'Nascosto':x.chapter?cleanText(x.chapter):x.chapterStatus==='no-manga-mapping'?'Nessun capitolo manga mappato':'Da verificare';
@@ -164,7 +188,7 @@ function episodeDetail(n){const x=epInfo(n),lock=blocked(n),fav=extra.favorites.
  modal(`<div class="episode-detail"><span class="eyebrow">SCHEDA DELL’EPISODIO</span><h3>${lock?'Episodio '+n:cleanText(x.title)}</h3><div class="detail-sub">Episodio ${n} · ${lock?'Saga nascosta':cleanText(x.arc)}</div><span class="ep-tag ${x.status}">${epStatusLabel(x.status)}</span><p>${cleanText(defaultP)}</p>
  <div class="detail-source">Capitoli manga: <b>${chapterLabel}</b> · Durata: <b>${x.duration?cleanText(x.duration):'Da verificare'}</b> · ${x.source?'Fonte titolo: '+cleanText(x.source.provider||'Catalogo terzo'):'Metadati del titolo da verificare.'}</div>
  ${chapterItems?`<div class="chapter-details"><b>Pagine adattate nel manga</b><div>${chapterItems}</div></div>`:''}${sourceMarkup}
- <div class="detail-actions"><button class="button small ${done?'secondary':'primary'}" data-action="detail-watch" data-ep="${n}" ${x.status==='filler'||x.status==='unverified'?'disabled':''}>${done?'✓ Già visto · annulla':'✓ Segna come visto'}</button>${x.status==='filler'||x.status==='unverified'?'':`<button class="button primary small" data-action="detail-watch-continue" data-ep="${n}">${done?'Continua al successivo':'Segna visto e continua'}</button>`}<button class="button secondary small" data-action="favorite" data-ep="${n}">${fav?'★ Nei preferiti':'☆ Preferito'}</button></div>
+ <div class="detail-actions"><button class="button small ${done?'secondary':'primary'}" data-action="detail-watch" data-ep="${n}" ${x.status==='filler'||x.status==='unverified'?'disabled':''}>${done?'✓ Già visto · annulla':'✓ Segna come visto'}</button>${x.status==='filler'||x.status==='unverified'?'':`<button class="button primary small" data-action="detail-watch-continue" data-ep="${n}">${done?'Continua al successivo':'Segna visto e continua'}</button><button class="button secondary small" data-action="bulk-mark-until" data-ep="${n}">Segna tutti fino a qui</button>`}<button class="button secondary small" data-action="favorite" data-ep="${n}">${fav?'★ Nei preferiti':'☆ Preferito'}</button></div>
  <div class="rating-group" role="group" aria-label="La tua valutazione">Valutazione personale ${[1,2,3,4,5].map(k=>`<button class="rate-star ${rate>=k?'selected':''}" data-action="rate" data-ep="${n}" data-score="${k}" aria-label="${k} stelle">★</button>`).join('')}</div>
  <label class="note-label">Note private <textarea id="detail-notes" data-ep="${n}" maxlength="2500" rows="4" placeholder="Scrivi una nota personale. Viene salvata su questo dispositivo.">${cleanText(text)}</textarea></label><small id="draft-status" role="status">${Object.hasOwn(extra.noteDrafts,n)?"Bozza ripristinata":"Le modifiche vengono salvate in bozza."}</small><div class="modal-buttons"><button class="button secondary" data-action="modal-cancel">Chiudi</button><button class="button primary" data-action="note-save" data-ep="${n}">Salva note</button></div></div>`)}
 /* Interactive Grand Line Atlas — in-memory selection only (no LocalStorage). */
@@ -567,6 +591,29 @@ function watchSessionPanel(){
   </div>
  </section>`;
 }
+function markableEpisodeNumbers(from,to){
+ const a=Math.min(Number(from),Number(to)),b=Math.max(Number(from),Number(to));
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>MAX)return[];
+ return allCanon.filter(n=>n>=a&&n<=b&&episodeStatus(n)!=='unverified');
+}
+function applyWatchedBulk(numbers,asWatched){
+ const before=typeof unlockedAchievementIds==='function'?unlockedAchievementIds():[];
+ let changed=0;
+ for(const n of numbers){
+  if(!Number.isInteger(n)||filler.has(n)||episodeStatus(n)==='unverified')continue;
+  if(asWatched){
+   if(!watched.has(n)){watched.add(n);trackWatched(n,true);changed++}
+  }else if(watched.has(n)){watched.delete(n);trackWatched(n,false);changed++}
+ }
+ if(changed){saveAll();if(typeof celebrateNewAchievements==='function')celebrateNewAchievements(before)}
+ return changed;
+}
+function readBulkRange(){
+ const from=Number(document.getElementById('bulk-from')?.value);
+ const to=Number(document.getElementById('bulk-to')?.value);
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<1||from>MAX||to>MAX)return null;
+ return markableEpisodeNumbers(from,to);
+}
 function markEpisodeSeen(n){
  if(!Number.isInteger(n)||n<1||n>CATALOG_LIMIT)return {ok:false,reason:'invalid'};
  if(filler.has(n))return {ok:false,reason:'filler'};
@@ -627,6 +674,57 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'map-saga':{let first=Number(t.dataset.first);if(extra.spoiler&&first>spoilerHorizon()){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;const group=SAGA_GROUPS.find(g=>g.first===first);const firstCanon=allCanon.find(n=>n>=first&&n<=(group?.last||1155))||first;const nextIn=allCanon.find(n=>n>=first&&n<=(group?.last||1155)&&!watched.has(n));const target=nextIn||firstCanon;const arc=arcData.findIndex(a=>a[1]<=target&&a[2]>=target);tab='path';openArc=arc>=0?arc:null;search='';render();setTimeout(()=>document.getElementById(`arc-${arc}`)?.scrollIntoView({behavior:motionScrollBehavior(),block:'center'}),50);return true}
  case 'jump-episode':{const raw=document.getElementById('jump-episode')?.value;const n=Number(raw);if(!Number.isInteger(n)||n<1||n>MAX){toast('Inserisci un numero episodio valido');return true}openEpisode(n);return true}
  case 'filter-unwatched':episodeFilter='unwatched';episodePage=1;render();return true;
+ case 'episode-select-mode':{
+  episodeSelectMode=!episodeSelectMode;
+  if(!episodeSelectMode)episodeSelected.clear();
+  render();return true;
+ }
+ case 'episode-select-one':{
+  if(!episodeSelectMode)return true;
+  if(filler.has(n)||episodeStatus(n)==='unverified'){toast('Questo episodio non è nel percorso verificato');return true}
+  if(episodeSelected.has(n))episodeSelected.delete(n);else episodeSelected.add(n);
+  render();return true;
+ }
+ case 'bulk-select-clear':episodeSelected.clear();render();return true;
+ case 'bulk-select-visible':{
+  document.querySelectorAll('.episode-list .ep-select-check:not([disabled])').forEach(btn=>{
+   const ep=Number(btn.dataset.ep);if(Number.isInteger(ep))episodeSelected.add(ep);
+  });
+  render();toast(episodeSelected.size+' episodi selezionati');return true;
+ }
+ case 'bulk-mark-watched':
+ case 'bulk-mark-unwatched':{
+  const ns=readBulkRange();
+  if(!ns){toast('Inserisci un intervallo valido (Da / A)');return true}
+  if(!ns.length){toast('Nessun episodio del percorso in questo intervallo');return true}
+  const changed=applyWatchedBulk(ns,action==='bulk-mark-watched');
+  render();
+  toast(action==='bulk-mark-watched'
+   ?`${changed} episodi segnati come visti (${ns[0]}–${ns[ns.length-1]})`
+   :`${changed} episodi rimessi da vedere (${ns[0]}–${ns[ns.length-1]})`);
+  return true;
+ }
+ case 'bulk-selected-watched':
+ case 'bulk-selected-unwatched':{
+  const ns=[...episodeSelected].sort((a,b)=>a-b);
+  if(!ns.length){toast('Seleziona almeno un episodio');return true}
+  const changed=applyWatchedBulk(ns,action==='bulk-selected-watched');
+  episodeSelected.clear();
+  episodeSelectMode=false;
+  render();
+  toast(action==='bulk-selected-watched'?`${changed} episodi segnati come visti`:`${changed} episodi rimessi da vedere`);
+  return true;
+ }
+ case 'bulk-mark-until':{
+  if(!Number.isInteger(n)||n<1||n>MAX){toast('Episodio non valido');return true}
+  const ns=markableEpisodeNumbers(1,n);
+  if(!ns.length){toast('Nessun episodio del percorso fino a qui');return true}
+  const changed=applyWatchedBulk(ns,true);
+  if(typeof closeModal==='function')closeModal(false);
+  render();
+  toast(`${changed} episodi segnati come visti fino all’ep. ${n}`);
+  return true;
+ }
  case 'jump-current':{const n=getNext();if(!n){toast('Hai completato la rotta');return true}openEpisode(n);return true}
  case 'hide-completed':extra.hideCompleted=!extra.hideCompleted;extra.settingsUpdatedAt=Date.now();saveExtra();render();toast(extra.hideCompleted?'Saghe completate nascoste':'Tutte le saghe visibili');return true;
  case 'spoiler-toggle':extra.spoiler=!extra.spoiler;extra.settingsUpdatedAt=Date.now();saveExtra();render();return true;

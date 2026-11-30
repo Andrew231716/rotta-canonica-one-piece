@@ -614,3 +614,120 @@ html[data-active-section="characters"] .wanted-dossier-poster img,
     text-overflow:ellipsis!important;
   }
 }
+
+/* ========== Episode bulk mark / multi-select ========== */
+.episode-bulk{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 12px;
+  align-items:flex-end;
+  margin:0 0 12px;
+  padding:12px;
+  border:2px solid #5d4c36;
+  border-radius:14px;
+  background:linear-gradient(154deg,#fff8e7 0%,#f6e4c3 100%);
+  box-shadow:0 3px 0 #a48a61;
+}
+.episode-bulk-range{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 10px;
+  align-items:flex-end;
+  flex:1 1 220px;
+  min-width:0;
+}
+.episode-bulk-range > b{
+  flex:1 1 100%;
+  font-size:13px;
+  color:#3A2A1C;
+}
+.episode-bulk-field{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:11px;
+  font-weight:800;
+  color:#66503a;
+}
+.episode-bulk-field input{
+  width:88px;
+  min-height:40px;
+  padding:8px 10px;
+  border:2px solid #775c3d;
+  border-radius:9px;
+  background:#fff8df;
+  color:#3e3a32;
+  font-weight:800;
+  font-size:14px;
+}
+.episode-bulk-bar{
+  position:sticky;
+  top:calc(env(safe-area-inset-top,0px) + 72px);
+  z-index:40;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin:0 0 12px;
+  padding:10px 12px;
+  border:2px solid #5d4c36;
+  border-radius:12px;
+  background:rgba(251,246,236,.97);
+  box-shadow:0 6px 18px #05253628;
+}
+.episode-bulk-bar > span{
+  font-size:13px;
+  font-weight:800;
+  color:#3A2A1C;
+  margin-right:auto;
+}
+.ep-select-check{
+  flex:none;
+  width:40px;
+  height:40px;
+  border:2px solid #5d4c36;
+  border-radius:10px;
+  background:#fff8df;
+  color:#3A2A1C;
+  font-size:18px;
+  line-height:1;
+  cursor:pointer;
+}
+.ep-select-check.is-on{
+  background:#C9A227;
+  border-color:#5C3A24;
+}
+.ep-list-item.is-selected{
+  outline:2px solid #C44536;
+  outline-offset:1px;
+}
+.episode-list.is-selecting .ep-list-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.mini-detail.ep-until{
+  font-size:10px!important;
+  padding:4px 6px!important;
+  white-space:nowrap;
+}
+@media (max-width:650px){
+  .episode-bulk{
+    padding:11px;
+  }
+  .episode-bulk-field input{
+    width:76px;
+  }
+  .episode-bulk-bar{
+    top:calc(env(safe-area-inset-top,0px) + 64px);
+    gap:6px;
+  }
+  .episode-bulk-bar .button{
+    min-height:40px;
+    font-size:12px!important;
+  }
+  .ep-list-actions{
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+}
