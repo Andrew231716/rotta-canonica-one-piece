@@ -411,6 +411,9 @@ html[data-active-section="characters"] .wanted-dossier-poster img,
   }
 }
 
+/* ========== Home: remove confusing decorative voyage strip ========== */
+.gl-voyage-line{display:none!important}
+
 /* ========== Episode filters: stack cleanly ========== */
 @media (max-width:650px){
   .episode-filters{

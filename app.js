@@ -139,7 +139,7 @@ function sectionBanner(kind){
  const s=map[kind];if(!s)return'';
  return `<div class="secondary-topline" style="background-image:linear-gradient(100deg,rgba(7,30,43,.55),rgba(11,58,79,.2)),url('/assets/${s.img}')"><div class="secondary-copy"><span class="eyebrow">ROTTA CANONICA • ESPLORA</span><strong>${s.title}</strong><span class="secondary-desc">${s.desc}</span></div>${art(s.art,'secondary-art')}</div>`;
 }
-function voyageLine(){return `<div class="gl-voyage-line" aria-label="Tappe illustrate della rotta">${[1,2,3,4,5,6].map(i=>`<img src="/assets/route-${i}.webp" alt="" loading="lazy" width="88" height="56">`).join('')}</div>`}
+function voyageLine(){return ''}
 function shell(content){const c=counts(),next=getNext();return `<div class="shell">
   <aside class="sidebar">
     <a href="#" class="brand" data-tab="path"><img class="brand-icon illustrated-icon" src="/icon.svg" alt="" width="48" height="48" decoding="async"><span><strong>Rotta Canonica</strong><small>GUIDA ONE PIECE • FAN PROJECT</small></span></a>
@@ -153,7 +153,7 @@ function shell(content){const c=counts(),next=getNext();return `<div class="shel
     </div>
     ${tab==='path'&&typeof watchSessionPanel==='function'?watchSessionPanel():''}
     ${tab==='path'?(isAtlas()?atlasLanding(next):heroPanel(next)):sectionBanner(tab)}
-    ${['path','stats'].includes(tab)?`${voyageLine()}<div class="metrics">
+    ${['path','stats'].includes(tab)?`<div class="metrics">
       <div class="metric">${art('complete','metric-art')}<div class="metric-content"><div class="metric-head">Episodi visti</div><div class="metric-value">${c.done}<span> / ${c.total}</span></div><div class="metric-foot">Solo percorso canonico</div></div></div>
       <div class="metric">${art('route','metric-art')}<div class="metric-content"><div class="metric-head">Da guardare</div><div class="metric-value">${c.remaining}</div><div class="metric-foot">La rotta continua</div></div></div>
       <div class="metric">${art('filler','metric-art')}<div class="metric-content"><div class="metric-head">Filler esclusi</div><div class="metric-value">${c.filler}</div><div class="metric-foot">Fuori dalla rotta</div></div></div>
