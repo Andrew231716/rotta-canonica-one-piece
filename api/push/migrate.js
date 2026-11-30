@@ -10,12 +10,15 @@ module.exports=async function handler(req,res){
  try{
   const {Client}=require('pg');
   // Supabase pooler often presents a cert chain Node rejects; disable verification for this admin path only.
-  const cleaned=String(conn).replace(/[?&]ssl(mode)?=[^&]*/gi,'').replace(/[?&]sslrootcert=[^&]*/gi,'');
-  const client=new Client({
-   connectionString:cleaned+(cleaned.includes('?')?'&':'?')+'sslmode=no-verify',
-   ssl:{rejectUnauthorized:false}
-  });
-  await client.connect();
+  const prevTls=process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED='0';
+  const client=new Client({connectionString:conn,ssl:{rejectUnauthorized:false}});
+  try{
+   await client.connect();
+  }finally{
+   if(prevTls===undefined)delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+   else process.env.NODE_TLS_REJECT_UNAUTHORIZED=prevTls;
+  }
   steps.push('connected');
   try{
    await client.query('alter table if exists public.rotta_push_subscriptions alter column user_id drop not null');
