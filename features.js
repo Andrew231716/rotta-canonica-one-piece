@@ -15,6 +15,9 @@ return {noteDrafts:validDrafts(x.noteDrafts),favorites:Array.isArray(x.favorites
  characterFavoriteEdits:x.characterFavoriteEdits&&typeof x.characterFavoriteEdits==='object'?x.characterFavoriteEdits:{},
  notes:x.notes&&typeof x.notes==='object'?x.notes:{},ratings:x.ratings&&typeof x.ratings==='object'?x.ratings:{},watchedAt:x.watchedAt&&typeof x.watchedAt==='object'?x.watchedAt:{},
  spoiler:x.spoiler!==false,reminderDays:Number.isInteger(x.reminderDays)&&x.reminderDays>=0&&x.reminderDays<=30?x.reminderDays:0,
+ notifyNewEpisodes:x.notifyNewEpisodes!==false,
+ lastNotifiedEpisode:Number.isInteger(x.lastNotifiedEpisode)&&x.lastNotifiedEpisode>=0?x.lastNotifiedEpisode:1155,
+ pushEnabled:!!x.pushEnabled,
  theme:['light','ocean'].includes(x.theme)?x.theme:'light',
  appearanceStyle:['anime','atlas-grid','scenic','ocean','night','classic'].includes(x.appearanceStyle)?x.appearanceStyle:(x.theme==='ocean'?'ocean':'anime'),
  symbolStyle:['anime','vintage','vector'].includes(x.symbolStyle)?x.symbolStyle:'anime',
@@ -483,7 +486,14 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
 
  <div class="setting-item"><div><b>Nascondi saghe completate</b><small>Nella Home puoi tenere solo le tappe ancora da finire.</small></div><button class="button small secondary" data-action="hide-completed" aria-pressed="${!!extra.hideCompleted}">${extra.hideCompleted?'Mostra tutte':'Nascondi completate'}</button></div>
  <div class="setting-item"><div><b>Riprendi dal numero</b><small>Non modifica gli episodi già segnati come visti.</small></div><button class="button small secondary" data-action="change-start">Ep. ${start}</button></div></section>
- <section class="paper-panel"><h3>${art('spyglass')} Promemoria</h3><p>Il promemoria compare <b>quando apri l’app</b>, se non guardi episodi da alcuni giorni.</p><label class="setting-select">Ricordamelo dopo<select id="reminder-days">${[0,1,2,3,5,7,14,30].map(d=>`<option value="${d}" ${extra.reminderDays===d?'selected':''}>${d===0?'Disattivato':`${d} giorni`}</option>`).join('')}</select></label><button class="button small secondary" data-action="notification-test">Prova notifica</button><p class="smallprint">Questo promemoria è locale e non richiede l’accesso con email.</p></section>
+ <section class="paper-panel push-notify-panel"><h3>${art('spyglass')} Notifiche nuovi episodi</h3>
+ <p><b>Non serve l’account email.</b> Attiva le notifiche su questo dispositivo per sapere quando esce una nuova puntata.</p>
+ <div class="setting-item"><div><b>Avviso all’apertura</b><small>Quando apri l’app, se c’è una puntata nuova rispetto all’ultima volta.</small></div>
+ <button class="button small ${extra.notifyNewEpisodes?'primary':'secondary'}" data-action="toggle-new-episode-alerts" aria-pressed="${!!extra.notifyNewEpisodes}">${extra.notifyNewEpisodes?'Attivo':'Disattivo'}</button></div>
+ ${typeof pushNotifyPanel==='function'?pushNotifyPanel():'<p class="smallprint">Le notifiche push in background si attivano dal pannello sottostante quando disponibili.</p>'}
+ <p class="smallprint">Su iPhone: apri l’app dalla schermata Home (PWA), poi consenti le notifiche. L’email di accesso non è necessaria.</p>
+ </section>
+ <section class="paper-panel"><h3>${art('map')} Promemoria visione</h3><p>Il promemoria compare <b>quando apri l’app</b>, se non guardi episodi da alcuni giorni.</p><label class="setting-select">Ricordamelo dopo<select id="reminder-days">${[0,1,2,3,5,7,14,30].map(d=>`<option value="${d}" ${extra.reminderDays===d?'selected':''}>${d===0?'Disattivato':`${d} giorni`}</option>`).join('')}</select></label><button class="button small secondary" data-action="notification-test">Prova notifica</button><p class="smallprint">Locale, senza email.</p></section>
  ${typeof cloudPanel==='function'?cloudPanel():''}
  <section class="paper-panel"><h3>${art('chest')} Backup</h3><p>Esporta o importa i progressi in qualsiasi momento, anche senza account.</p><div class="row-buttons"><button class="button small primary" data-action="export">Esporta backup</button><button class="button small secondary" data-action="import">Importa backup</button><button class="button small secondary" data-action="share-backup">Condividi</button><button class="button small danger" data-action="reset">Azzera</button></div></section>
  <section class="paper-panel"><h3>${art('episode')} Archivio episodi</h3><p>Archivio verificato 1–1155; nuove uscite consultabili fino all’episodio ${MAX}. I titoli, le sinossi e le pagine manga riportano la fonte direttamente nella scheda.</p><button class="button small secondary" data-action="catalog-import">Importa metadati (JSON)</button><p class="smallprint">Le puntate 1156 e successive restano fuori dal percorso canonico finché la classificazione non viene documentata.</p></section>
@@ -624,6 +634,17 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'visual-reset':extra.appearanceStyle='anime';extra.symbolStyle='anime';extra.colorPalette='coral';extra.customAccent='#dc4c34';extra.animationLevel='full';extra.theme='light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Grafica anime ripristinata');return true;
  case 'share-backup':{const backup={app:'Rotta Canonica',version:5,exported:new Date().toISOString(),start,watched:[...watched],extras:extra};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const file=new File([blob],'rotta-canonica-backup.json',{type:'application/json'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Backup Rotta Canonica'});toast('Backup condiviso')}else exportProgress()}catch(e){if(e.name!=='AbortError'){exportProgress();toast('Backup scaricato per condividerlo manualmente')}}return true}
  case 'notification-test':{if(!('Notification' in window)){toast('Notifiche non disponibili nel browser');return true}try{const p=await Notification.requestPermission();if(p==='granted')new Notification('Rotta Canonica',{body:'Le tue avventure ti aspettano!'});else toast('Permesso notifiche non concesso')}catch{toast('Notifiche non disponibili qui')}return true}
+ case 'toggle-new-episode-alerts':{
+  extra.notifyNewEpisodes=!extra.notifyNewEpisodes;saveExtra();
+  if(extra.notifyNewEpisodes){
+   try{if('Notification' in window){const p=await Notification.requestPermission();if(p!=='granted')toast('Consenti le notifiche per ricevere gli avvisi')}}catch{}
+   if(typeof checkNewEpisodeAlerts==='function')checkNewEpisodeAlerts(true);
+  }
+  toast(extra.notifyNewEpisodes?'Avvisi nuovi episodi attivati':'Avvisi nuovi episodi disattivati');
+  render();return true;
+ }
+ case 'push-enable':{if(typeof enableDevicePush==='function')await enableDevicePush();return true}
+ case 'push-disable':{if(typeof disableDevicePush==='function')await disableDevicePush();return true}
  case 'catalog-import':modal('<h3>Importa metadati degli episodi</h3><p>JSON con <code>{"episodes":[{"n":92,"chapter":"130","summary":"Testo originale","source":{"url":"https://fonte.example/...","checkedAt":"2026-11-24"}}]}</code>. Occorre una fonte HTTPS; non modifica la classificazione filler/canonico.</p><input id="catalog-file" type="file" accept=".json,application/json"><div class="modal-buttons"><button class="button secondary" data-action="modal-cancel">Annulla</button><button class="button primary" data-action="catalog-confirm">Importa</button></div>');return true;
  case 'catalog-confirm':{const f=document.getElementById('catalog-file')?.files?.[0];if(!f){toast('Seleziona un file JSON');return true}try{if(f.size>1000000)throw Error('file too large');const d=JSON.parse(await f.text());if(!Array.isArray(d.episodes)||d.episodes.length>1155)throw Error('bad schema');let count=0;for(const ep of d.episodes){if(!Number.isInteger(ep.n)||ep.n<1||ep.n>BASE_MAX)continue;
  if(typeof ep.source?.url!=='string'||!/^https:\/\/[^\s]+$/i.test(ep.source.url)||!/^\d{4}-\d{2}-\d{2}$/.test(ep.source.checkedAt||''))continue;
