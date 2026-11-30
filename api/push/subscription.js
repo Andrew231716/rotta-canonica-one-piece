@@ -50,6 +50,12 @@ module.exports=async function handler(req,res){
   return res.status(200).json({ok:true,mode:token?'account':'device'});
  }catch(e){
   console.error('Subscription endpoint',e.message);
-  return res.status(e.status||503).json({error:e.status?(e.message||'Accesso non autorizzato'):'Servizio notifiche non configurato o indisponibile'});
+  const status=e.status||503;
+  const safe=String(e.message||'').slice(0,160);
+  return res.status(status).json({
+   error:status<500?safe:'Servizio notifiche non configurato o indisponibile',
+   // Short non-secret hint helps diagnose provider/email issues without exposing keys.
+   hint:status>=500?safe.split(':')[0].slice(0,80):undefined
+  });
  }
 };
