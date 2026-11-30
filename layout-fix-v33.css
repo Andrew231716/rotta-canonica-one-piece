@@ -419,11 +419,52 @@ html[data-active-section="characters"] .wanted-dossier-poster img,
     gap:10px!important;
     padding:12px!important;
   }
-  .episode-filters .search-box{
+  /* Search stays a single horizontal control (do not inherit column label layout) */
+  .episode-filters .search-box,
+  .episode-filters > label.search-box{
     grid-column:1 / -1!important;
     width:100%!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    gap:10px!important;
+    box-sizing:border-box!important;
+    min-height:46px!important;
+    height:46px!important;
+    padding:0 12px!important;
+    overflow:hidden!important;
   }
-  .episode-filters > label{
+  .episode-filters .search-box svg,
+  .episode-filters .search-box > span,
+  .episode-filters .search-box > i{
+    flex:none!important;
+    width:18px!important;
+    height:18px!important;
+    display:block!important;
+  }
+  .episode-filters .search-box input,
+  .episode-filters .search-box input[type="search"]{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    background:transparent!important;
+    line-height:1.2!important;
+    font-size:14px!important;
+    box-shadow:none!important;
+    appearance:none!important;
+    -webkit-appearance:none!important;
+  }
+  .episode-filters .search-box input::-webkit-search-decoration,
+  .episode-filters .search-box input::-webkit-search-cancel-button,
+  .episode-filters .search-box input::-webkit-search-results-button{
+    display:none!important;
+  }
+  .episode-filters > label:not(.search-box){
     display:flex!important;
     flex-direction:column!important;
     gap:4px!important;
