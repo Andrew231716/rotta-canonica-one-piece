@@ -55,7 +55,7 @@ module.exports=async function handler(req,res){
   return res.status(status).json({
    error:status<500?safe:'Servizio notifiche non configurato o indisponibile',
    // Short non-secret hint helps diagnose provider/email issues without exposing keys.
-   hint:status>=500?safe.split(':')[0].slice(0,80):undefined
+   hint:status>=500?safe.slice(0,160):undefined
   });
  }
 };
