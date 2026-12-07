@@ -70743,23 +70743,41 @@
     },
     {
       "n": 955,
-      "title": null,
+      "title": "Una nuova alleanza? L'esercito di Kaido si raduna!",
       "summary": "Kawamatsu tenta di fare desistere Hiyori dal dare Enma a Zoro, il quale però accetta lo scambio a patto di potere visitare la tomba di Ryuma. Il giorno dopo, a Rasetsu, Law è libero e interroga Hawkins dopo avere avuto la meglio su di lui. Viene così a sapere che l'alleanza tra lui, Kidd e Apoo era una farsa fin dall'inizio in quanto quest'ultimo già lavorava per Kaido, dunque Hawkins accettò di unirsi ai Pirati delle cento bestie quando si trovò l'imperatore davanti, mentre Kidd e Killer rifiutarono e furono catturati dopo essere stati sconfitti, assieme a tutta la loro ciurma.…",
       "chapter": "954",
       "arc": "Wano",
       "saga": "Wano",
       "routeStatus": "watch",
       "duration": null,
-      "titleLanguage": null,
-      "source": null,
-      "titleSource": null,
-      "verifiedAt": "2024-10-29T23:55:20Z",
+      "titleLanguage": "it",
+      "source": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_955",
+        "revisionId": 373387,
+        "checkedAt": "2026-12-07T20:25:47Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "titleSource": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_955",
+        "revisionId": 373387,
+        "checkedAt": "2026-12-07T20:25:47Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "verifiedAt": "2026-12-07T20:25:47Z",
       "summaryLanguage": "it",
       "summarySource": {
         "provider": "One Piece Wiki Italia / Fandom",
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_955",
-        "revisionId": 357415,
-        "checkedAt": "2024-10-29T23:55:20Z",
+        "revisionId": 373387,
+        "checkedAt": "2026-12-07T20:25:47Z",
         "license": "CC BY-SA 3.0",
         "fields": [
           "summary"
@@ -70787,7 +70805,7 @@
       },
       "editorialSource": {
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_955",
-        "checkedAt": "2024-10-29T23:55:20Z",
+        "checkedAt": "2026-12-07T20:25:47Z",
         "fields": [
           "summary",
           "chapter"
@@ -70796,23 +70814,41 @@
     },
     {
       "n": 956,
-      "title": null,
+      "title": "La battaglia finale si avvicina! La ciurma di Cappello di paglia si prepara a combattere!",
       "summary": "Ad Amigasa, Kawamatsu rivela ai suoi compagni che Hiyori è ancora viva. Hitetsu poi mostra ai presenti le spade di Oden che ha conservato per vent'anni: Ame no Habakiri, che Momonosuke non vuole impugnare, ed Enma, che viene consegnata a Zoro come promesso. Questa spada ha la peculiarità di assorbire ad intervalli irregolari il Ciliegio fluente di chi la usa, cosa che incuriosisce il pirata. Secondo le informazioni di Robin, i nemici hanno a disposizione trentamila uomini, mentre l'alleanza ne ha appena quattromila. Mancano tre giorni alla grande battaglia.…",
       "chapter": "955",
       "arc": "Wano",
       "saga": "Wano",
       "routeStatus": "watch",
       "duration": null,
-      "titleLanguage": null,
-      "source": null,
-      "titleSource": null,
-      "verifiedAt": "2025-04-03T07:32:52Z",
+      "titleLanguage": "it",
+      "source": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_956",
+        "revisionId": 373388,
+        "checkedAt": "2026-12-07T20:31:22Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "titleSource": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_956",
+        "revisionId": 373388,
+        "checkedAt": "2026-12-07T20:31:22Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "verifiedAt": "2026-12-07T20:31:22Z",
       "summaryLanguage": "it",
       "summarySource": {
         "provider": "One Piece Wiki Italia / Fandom",
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_956",
-        "revisionId": 361853,
-        "checkedAt": "2025-04-03T07:32:52Z",
+        "revisionId": 373388,
+        "checkedAt": "2026-12-07T20:31:22Z",
         "license": "CC BY-SA 3.0",
         "fields": [
           "summary"
@@ -70840,7 +70876,7 @@
       },
       "editorialSource": {
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_956",
-        "checkedAt": "2025-04-03T07:32:52Z",
+        "checkedAt": "2026-12-07T20:31:22Z",
         "fields": [
           "summary",
           "chapter"
@@ -81798,10 +81834,10 @@
     "name": "One Piece Wiki Italia / Fandom",
     "url": "https://onepiece.fandom.com/it/wiki/Episodi_e_film",
     "license": "CC BY-SA 3.0 salvo diversa indicazione",
-    "lastChecked": "2026-11-30T22:39:45.523Z"
+    "lastChecked": "2026-12-07T22:56:00.650Z"
   },
   "metadataCoverage": {
-    "titles": 951,
+    "titles": 953,
     "summaries": 1155,
     "chapterMappings": 1064,
     "episodes": 1155
