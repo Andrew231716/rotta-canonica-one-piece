@@ -59,7 +59,7 @@ const CREW_TECHNIQUES = [
 ];
 const CREW_TECHNIQUE_CHARACTERS = new Set(["luffy","zoro","nami","usopp","sanji","chopper","robin","franky","brook","jinbe"]);
 function crewTechniqueIsVisible(move){return !extra.spoiler||!blocked(move.unlockAt)}
-function crewTechniqueImage(id){return "/assets/anime-v22-portraits/"+id+".webp"}
+function crewTechniqueImage(id){return "/assets/character-scenes/"+id+".webp"}
 function crewTechniquesPanel(character){
  if(!character||!CREW_TECHNIQUE_CHARACTERS.has(character.id))return "";
  const all=CREW_TECHNIQUES.filter(move=>move.characterId===character.id);
