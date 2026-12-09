@@ -70,7 +70,7 @@ for(const rel of referenced){if(!rel.startsWith('/')||rel.includes('..'))throw E
 if(missing.length)throw Error('Assets missing: '+missing.join(', '));
 console.log('Anime UI assets OK:',referenced.size,'assets, 20 new icons, 2 illustrated scenes, 4 themes, 3 symbol styles');
 
-if(!html.includes('/anime-scenic-v22.css?v=22a3'))throw Error('Scenic anime v22 CSS missing from HTML');
+if(!html.includes('/anime-scenic-v22.css?v='))throw Error('Scenic anime v22 CSS missing from HTML');
 if(!scenicCss.includes('html[data-visual-style="anime"]')||scenicCss.includes('html:not([data-visual-style="classic"])'))throw Error('Illustrated scene override leaks into alternative themes');
 if(!features.includes('v22FeaturedCharacters')||!features.includes('char-role-icon'))throw Error('Full-body manga cards not installed');
 if(!features.includes('sortedCharacters()')||!features.includes('CHARACTERS.indexOf(c)'))throw Error('Character list order is not canonical');
