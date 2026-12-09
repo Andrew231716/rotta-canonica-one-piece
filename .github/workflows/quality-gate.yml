@@ -24,11 +24,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for source in app.js features.js cloud.js polish-v11.js service-worker.js scripts/*.mjs api/*.js api/*/*.js lib/*.js; do
+          for source in app.js features.js crew-techniques.js cloud.js polish-v11.js service-worker.js scripts/*.mjs api/*.js api/*/*.js lib/*.js; do
             if [ -f "$source" ]; then node --check "$source"; fi
           done
       - name: Integrità catalogo
         run: node scripts/validate-data.mjs
+      - name: Catalogo tecniche della ciurma
+        run: node tests/test_crew_techniques.cjs
       - name: Integrità asset grafici e PWA
         run: node scripts/check-ui-assets.mjs
       - name: Sicurezza registrazione e cache offline
