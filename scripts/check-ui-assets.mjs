@@ -75,7 +75,7 @@ if(!scenicCss.includes('html[data-visual-style="anime"]')||scenicCss.includes('h
 if(!features.includes('v22FeaturedCharacters')||!features.includes('char-role-icon'))throw Error('Full-body manga cards not installed');
 if(!features.includes('sortedCharacters()')||!features.includes('CHARACTERS.indexOf(c)'))throw Error('Character list order is not canonical');
 if(!features.includes('Math.min(start,BASE_MAX)'))throw Error('Starting episode must remain visible under spoiler protection');
-if(!app.includes('class=\"section-shell route-sagas\"')||!app.includes('ARCHIVIO 1–${MAX}'))throw Error('Mobile route shell/archive label missing');
+if(!app.includes('class=\"section-shell route-sagas\"')||!app.includes('Archivio 1–${MAX}'))throw Error('Mobile route shell/archive label missing');
 for(const selector of ['.secondary-topline','.section-shell>.section-header','.char-favorite:not(.is-favorite)','.char-card[data-id=\"nami\"]'])if(!mobileFixes.includes(selector))throw Error('Mobile visual fix missing: '+selector);
 for(const asset of ['/anime-scenic-v22.css','/assets/anime-v22-archipelago.webp','/assets/anime-v22-sunset.webp'])if(!assets.includes(asset))throw Error('Missing offline scenery: '+asset);
 for(const char of ['luffy','zoro','nami','usopp','sanji','chopper','robin','franky','brook','jinbe']){
