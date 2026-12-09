@@ -14,7 +14,7 @@ const features=await read('features.js');
 const app=await read('app.js');
 for(const file of ['nautical-finish-v18.css','catalog-pwa-v19.css','anime-art-direction-v21.css','design-system-v16.css'])if(!html.includes('/'+file))throw Error('Stylesheet not linked: '+file);
 for(const [file,value] of [['v16',css],['v18',newCss],['v19',pwaCss],['v21',animeCss],['v22',scenicCss],['v24-mobile',mobileFixes],['v39-techniques',techniquesCss]])if((value.match(/\{/g)||[]).length!==(value.match(/\}/g)||[]).length)throw Error('Unbalanced CSS braces in '+file);
-if(!sw.includes('rotta-canonica-v39-crew-techniques'))throw Error('PWA version not bumped to v31 watch session');
+if(!sw.includes('rotta-canonica-v39-crew-techniques-images-2'))throw Error('PWA version not bumped to v31 watch session');
 if(!html.includes('/mobile-quality-fixes.css?v=')||!sw.includes("'/mobile-quality-fixes.css'"))throw Error('Mobile quality stylesheet missing online/offline');
 if(!html.includes('/premium-grand-line.css?v=')||!sw.includes("'/premium-grand-line.css'"))throw Error('Premium Grand Line stylesheet missing online/offline');
 if(!html.includes('/interactive-atlas-v28.css?v=')||!sw.includes("'/interactive-atlas-v28.css'"))throw Error('Interactive atlas stylesheet missing online/offline');
@@ -24,7 +24,7 @@ if(!html.includes('/mobile-fixed-nav-v291.css?v=')||!sw.includes("'/mobile-fixed
 if(!html.includes('/mobile-iphone-top-v292.css?v=')||!sw.includes("'/mobile-iphone-top-v292.css'"))throw Error('iPhone top safe-area stylesheet missing online/offline');
 if(!html.includes('/watch-session-v31.css?v=')||!sw.includes("'/watch-session-v31.css'")||!sw.includes('"/watch-session-v31.css"'))throw Error('Watch session v31 stylesheet missing online/offline');
 if(!html.includes('/features.js?v=')||!html.includes('/app.js?v='))throw Error('v31 script cache-bust missing');
-if(!html.includes('/crew-techniques.css?v=39.0a1')||!html.includes('/crew-techniques.js?v=39.0a1')||!sw.includes('rotta-canonica-v39-crew-techniques'))throw Error('Crew techniques v39 missing online/offline');
+if(!html.includes('/crew-techniques.css?v=39.0a3')||!html.includes('/crew-techniques.js?v=39.0a3')||!sw.includes('rotta-canonica-v39-crew-techniques'))throw Error('Crew techniques v39 missing online/offline');
 if(!features.includes('watchSessionPanel')||!features.includes('markEpisodeSeen')||!features.includes('Segna visto e continua'))throw Error('Watch session flow missing');
 if(!features.includes('seenAchievements')||!features.includes('celebrateNewAchievements'))throw Error('Named achievement celebrate flow missing');
 if(!features.includes('Salva in archivio'))throw Error('Wanted archive CTA label missing');
