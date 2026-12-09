@@ -2,8 +2,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 src = Path(__file__).resolve().parent.parent
-css = '\n'.join((src/f).read_text() for f in ('styles.css','features.css','cloud.css','characters-v8.css','enhancements-v9.css','characters-v10.css'))
-js = '\n'.join((src/f).read_text() for f in ('features.js','cloud.js','app.js'))
+css = '\n'.join((src/f).read_text() for f in ('styles.css','features.css','cloud.css','characters-v8.css','enhancements-v9.css','characters-v10.css','crew-techniques.css'))
+js = '\n'.join((src/f).read_text() for f in ('features.js','cloud.js','app.js','crew-techniques.js'))
 shim = "window.__store={};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>window.__store[k]||null,setItem:(k,v)=>window.__store[k]=String(v),removeItem:k=>delete window.__store[k]}});window.fetch=async()=>({ok:false,json:async()=>({})});"
 html='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body><div id="app"></div><div id="toast"></div><script>'+shim+js+'</script></body></html>'
 with sync_playwright() as pw:
