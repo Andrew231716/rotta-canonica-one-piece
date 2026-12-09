@@ -442,6 +442,7 @@ function characterDetail(i){
     <button class="button secondary small" data-action="detail" data-ep="${firstCanon}">Scheda ep. ${firstCanon}</button>
    </div>
    <p class="smallprint">Scheda senza anticipazioni importanti. Ritratto fan-made non ufficiale.</p>
+   ${crewTechniquesPanel(c)}
    <div class="modal-buttons"><button class="button primary" data-action="modal-cancel">Torna alla collezione</button></div>
   </div>
  </div>`);
@@ -638,6 +639,8 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'wanted-sealed':{toast('Manifesto ancora sigillato. Avanza sulla Rotta Maggiore o disattiva la protezione spoiler.');return true;}
  case 'character-detail':{const i=Number(t.dataset.character);if(Number.isInteger(i)&&i>=0&&i<CHARACTERS.length)characterDetail(i);return true;}
  case 'character-star':{const id=t.dataset.characterId;if(!id)return true;const selected=toggleCharacterFavorite(id);t.classList.toggle('is-favorite',selected);t.classList.toggle('is-collected',selected);t.setAttribute('aria-pressed',String(selected));const c=CHARACTERS.find(x=>x.id===id);t.setAttribute('aria-label',`${selected?'Rimuovi':'Archivia'} ${c?.name||'personaggio'} ${selected?'dalla':'nella'} collezione`);const opt=document.querySelector('#character-filter option[value=\"favorites\"]');if(opt)opt.textContent=`Archiviati ★ (${extra.characterFavorites.length})`;document.querySelector(`.wanted-poster[data-id="${id}"]`)?.classList.toggle('is-collected',selected);if(characterFilter==='favorites')applyCharacterFilters();if(document.querySelector('.wanted-dossier')&&c){const idx=CHARACTERS.indexOf(c);if(idx>=0)characterDetail(idx)}toast(selected?'Manifesto archiviato':'Manifesto rimosso dall’archivio');return true;}
+ case 'crew-technique-detail':{crewTechniqueDetail(t.dataset.technique);return true;}
+ case 'crew-technique-episode':{crewTechniqueOpenEpisode(n);return true;}
  case 'wanted-open-episodes':{const first=Number(t.dataset.first);const group=SAGA_GROUPS.find(g=>g.first===first);if(!group||(extra.spoiler&&first>spoilerHorizon())){toast('Saga ancora protetta dagli spoiler');return true}closeModal(false);episodeSaga=group.name;episodeFilter='canon';episodeQuery='';episodePage=1;setTab('episodes');toast('Episodi di '+group.name);return true}
  case 'wanted-open-saga':{const first=Number(t.dataset.first);if(extra.spoiler&&first>spoilerHorizon()){toast('Isola ancora protetta dagli spoiler');return true}closeModal(false);selectedMapFirst=first;setTab('map');document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});return true}
  case 'route-search':modal('<h3>Cerca nella rotta</h3><label class="note-label">Episodi, saghe e diario<input type="search" id="route-query" autocomplete="off" placeholder="Numero, titolo, saga o nota"></label><p role="status" id="route-count"></p><div id="route-results"></div>');document.getElementById('route-query').focus();return true;
