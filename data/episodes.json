@@ -70885,23 +70885,41 @@
     },
     {
       "n": 957,
-      "title": null,
+      "title": "Grandi notizie! Un incidente che colpirà la flotta dei sette",
       "summary": "Al palazzo del drago, Garp e Nettuno parlano del Reverie e il marine rivela quanto successo dopo la loro partenza. Qualche giorno prima, alla redazione del Quotidiano dell'economia, impegnata a scrivere articoli sui recenti avvenimenti del Reverie, Morgans era stato minacciato dal Governo Mondiale affinché non divulgasse l'accaduto, ma fu in grado di neutralizzare l'agente del Cipher Pol infiltrato, decidendo poi di spostare il proprio quartier generale e proseguire con la pubblicazione prevista.…",
       "chapter": "956",
       "arc": "Wano",
       "saga": "Wano",
       "routeStatus": "watch",
       "duration": null,
-      "titleLanguage": null,
-      "source": null,
-      "titleSource": null,
-      "verifiedAt": "2025-08-12T20:19:49Z",
+      "titleLanguage": "it",
+      "source": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_957",
+        "revisionId": 373428,
+        "checkedAt": "2026-12-14T20:08:06Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "titleSource": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_957",
+        "revisionId": 373428,
+        "checkedAt": "2026-12-14T20:08:06Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "verifiedAt": "2026-12-14T20:08:06Z",
       "summaryLanguage": "it",
       "summarySource": {
         "provider": "One Piece Wiki Italia / Fandom",
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_957",
-        "revisionId": 365019,
-        "checkedAt": "2025-08-12T20:19:49Z",
+        "revisionId": 373428,
+        "checkedAt": "2026-12-14T20:08:06Z",
         "license": "CC BY-SA 3.0",
         "fields": [
           "summary"
@@ -70929,7 +70947,7 @@
       },
       "editorialSource": {
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_957",
-        "checkedAt": "2025-08-12T20:19:49Z",
+        "checkedAt": "2026-12-14T20:08:06Z",
         "fields": [
           "summary",
           "chapter"
@@ -70938,23 +70956,41 @@
     },
     {
       "n": 958,
-      "title": null,
+      "title": "Una battaglia leggendaria! Garp e Roger",
       "summary": "Dal quartier generale della Marina, Sakazuki discute con Issho dello scioglimento della Flotta dei sette e dei sostituti creati dal SSG, per poi comunicargli della recente alleanza tra Kaido e Big Mom. Contestualmente, anche Garp ne viene a conoscenza. Intanto, Brandnew rivela la stessa informazione a diversi uomini della base e Sengoku parla loro dei Pirati Rocks, una temibile ciurma che trentotto anni prima terrorizzava il mondo intero e che vedeva tra le sue fila persone del calibro di Barbabianca, Big Mom e Kaido ed era capitanata da Rocks D. Xebec.…",
       "chapter": "957",
       "arc": "Wano",
       "saga": "Wano",
       "routeStatus": "watch",
       "duration": null,
-      "titleLanguage": null,
-      "source": null,
-      "titleSource": null,
-      "verifiedAt": "2023-10-29T05:37:09Z",
+      "titleLanguage": "it",
+      "source": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_958",
+        "revisionId": 373424,
+        "checkedAt": "2026-12-13T20:57:36Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "titleSource": {
+        "provider": "One Piece Wiki Italia / Fandom",
+        "url": "https://onepiece.fandom.com/it/wiki/Episodio_958",
+        "revisionId": 373424,
+        "checkedAt": "2026-12-13T20:57:36Z",
+        "license": "CC BY-SA 3.0",
+        "fields": [
+          "title"
+        ]
+      },
+      "verifiedAt": "2026-12-13T20:57:36Z",
       "summaryLanguage": "it",
       "summarySource": {
         "provider": "One Piece Wiki Italia / Fandom",
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_958",
-        "revisionId": 347694,
-        "checkedAt": "2023-10-29T05:37:09Z",
+        "revisionId": 373424,
+        "checkedAt": "2026-12-13T20:57:36Z",
         "license": "CC BY-SA 3.0",
         "fields": [
           "summary"
@@ -70982,7 +71018,7 @@
       },
       "editorialSource": {
         "url": "https://onepiece.fandom.com/it/wiki/Episodio_958",
-        "checkedAt": "2023-10-29T05:37:09Z",
+        "checkedAt": "2026-12-13T20:57:36Z",
         "fields": [
           "summary",
           "chapter"
@@ -81834,10 +81870,10 @@
     "name": "One Piece Wiki Italia / Fandom",
     "url": "https://onepiece.fandom.com/it/wiki/Episodi_e_film",
     "license": "CC BY-SA 3.0 salvo diversa indicazione",
-    "lastChecked": "2026-12-12T11:25:44.094Z"
+    "lastChecked": "2026-12-15T06:43:14.569Z"
   },
   "metadataCoverage": {
-    "titles": 953,
+    "titles": 955,
     "summaries": 1155,
     "chapterMappings": 1064,
     "episodes": 1155
