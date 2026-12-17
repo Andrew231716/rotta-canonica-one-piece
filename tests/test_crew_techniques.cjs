@@ -39,7 +39,7 @@ const index = read('index.html');
 assert.ok(index.includes('/crew-techniques.js?v=39.0a5'));
 assert.ok(index.includes('/crew-techniques.css?v=39.0a5'));
 const sw = read('service-worker.js');
-assert.ok(sw.includes('rotta-canonica-v39-crew-techniques-images-4'));
+assert.ok(sw.includes('rotta-canonica-v40-legal-watch-1'));
 assert.ok(sw.includes('"/crew-techniques.js"') && sw.includes('"/crew-techniques.css"'));
 assert.ok(sw.includes('const OFFLINE_CORE=["/crew-techniques.js","/crew-techniques.css"'));
 console.log('PASS: ' + moves.length + ' techniques, 10 crew members, local artwork, episode metadata and spoiler/offline integration.');

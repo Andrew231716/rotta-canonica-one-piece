@@ -19,7 +19,7 @@ assert.match(config,/vapidPublicKey/); // Only the public VAPID key is client-vi
 assert.match(sw,/OFFLINE_CORE/);
 assert.match(sw,/Promise\.allSettled/);
 assert.match(sw,/ignoreSearch\s*:\s*true/);
-assert.match(sw,/rotta-canonica-v39-crew-techniques/);
+assert.match(sw,/rotta-canonica-v40-legal-watch/);
 assert.match(sw,/mobile-ux-polish-v29\.css/);
 assert.match(sw,/mobile-fixed-nav-v291\.css/);
 assert.match(sw,/mobile-iphone-top-v292\.css/);
@@ -60,3 +60,11 @@ assert.match(scenic,/--v22-char-scene:url/);
 assert.match(scenic,/char-card\[data-id="chopper"\]/);
 assert.match(scenic,/prefers-reduced-motion:reduce/);
 console.log('Email-only auth, offline, animation and scenic portrait tests passed');
+
+// Pulsanti streaming legale nella scheda episodio: solo piattaforme ufficiali.
+assert.match(features,/function legalWatchMarkup\(n\)/);
+assert.match(features,/https:\/\/www\.crunchyroll\.com\/it\/search\?q=One%20Piece/);
+assert.match(features,/https:\/\/www\.netflix\.com\/search\?q=One%20Piece/);
+assert.match(features,/https:\/\/www\.justwatch\.com\/it\/serie-tv\/one-piece/);
+assert.match(features,/Guarda legalmente/);
+assert.doesNotMatch(features,/animesaturn/i);
