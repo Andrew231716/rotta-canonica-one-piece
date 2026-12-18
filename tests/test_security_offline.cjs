@@ -19,7 +19,7 @@ assert.match(config,/vapidPublicKey/); // Only the public VAPID key is client-vi
 assert.match(sw,/OFFLINE_CORE/);
 assert.match(sw,/Promise\.allSettled/);
 assert.match(sw,/ignoreSearch\s*:\s*true/);
-assert.match(sw,/rotta-canonica-v40-legal-watch/);
+assert.match(sw,/rotta-canonica-v41-package-a/);
 assert.match(sw,/mobile-ux-polish-v29\.css/);
 assert.match(sw,/mobile-fixed-nav-v291\.css/);
 assert.match(sw,/mobile-iphone-top-v292\.css/);

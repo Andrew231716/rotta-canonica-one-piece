@@ -1,0 +1,59 @@
+/* Rotta Canonica — Pacchetto A (correzioni rapide), 2026-12-18.
+   Override mirato caricato per ultimo: NON consolida i 29 fogli esistenti
+   (quello è il Pacchetto B). Solo leggibilità, tocchi e Annulla. */
+
+/* Testi minimi leggibili: micro-etichette e testi secondari sotto i 12px
+   salgono a una misura leggibile su iPhone, senza cambiare l'identità. */
+.arc-kicker,.arc-status,.arc-counts,.arc-number,.arc-detail-legend,
+.status-chip,.tiny-tag,.ep-tag,.metric-head,.metric-foot,.breadcrumb,
+.eyebrow,.watch-session-kicker,.callout-start-kicker,.deck-label span,
+.mobile-nav button span,.nav-label,.gl-brand-kicker,.ring-label small,
+.filler-card .filler-n,.detail-sub,.ep-missing,.result-hint,
+.catalog-coverage span,.character-spoiler,.appearance-kicker{
+  font-size:12px!important;
+  line-height:1.45;
+}
+.arc-sub,.arc-detail-top span,.callout p,.recover-body p,.filler-detail,
+.notice,.tipbox,.help-footer,.modal p,.smallprint,.bottom-note,
+.ep-list-copy span,.watch-session-copy small,.watch-session-pause,
+.legal-watch p,.setting-item small,.paper-panel p,.empty{
+  font-size:13px!important;
+  line-height:1.55;
+}
+.legal-watch>b{font-size:14px}
+
+/* Tocchi comodi per il pollice: minimo 44px sulle azioni principali. */
+.episode-grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.ep{min-height:48px;font-size:14px}
+.ep.watched:after{font-size:11px}
+.open-arc,.pill-button,.mini-detail,.icon-action,.ep-select-check,
+.inline-link,.button.small,.rate-star,.switch-holder .switch{
+  min-height:44px;
+}
+.icon-action,.ep-select-check,.rate-star{min-width:44px}
+.open-arc{padding:10px 6px}
+.pill-button{padding:10px 14px;font-size:13px}
+.mini-detail{padding:10px 12px}
+.mobile-nav button{min-height:56px}
+.modal-buttons .button{min-height:48px;flex:1}
+.episode-bulk .button,.episode-bulk-bar .button{min-height:44px}
+input,select,textarea{font-size:16px} /* niente zoom automatico iOS */
+
+/* Guarda legalmente anche in Home, dentro la sessione di visione. */
+.watch-session .legal-watch{margin:2px 0 0}
+@media(min-width:768px){.watch-session .legal-watch{grid-column:1/-1}}
+
+/* Toast con Annulla: pulsante grande, sopra la barra inferiore. */
+#toast{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
+#toast.visible{pointer-events:auto}
+.toast-undo{
+  min-height:44px;padding:10px 18px;border-radius:10px;cursor:pointer;
+  border:2px solid currentColor;background:transparent;color:inherit;
+  font:inherit;font-weight:900;text-decoration:underline;
+}
+.toast-undo:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+
+@media(max-width:360px){
+  .episode-grid{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+  .legal-watch-links{grid-template-columns:1fr}
+}
