@@ -40,9 +40,9 @@ assert.match(css, /min-height:48px/);
 assert.match(css, /max-width:340px/);
 assert.match(read('scripts/build-css.mjs'), /package-c-v36\.css/);
 // Versioni.
-assert.match(html, /app-v35\.css\?v=38g1/);
-assert.match(html, /features\.js\?v=38g1/);
-assert.match(sw, /rotta-canonica-v47-package-g1-1/);
+assert.match(html, /app-v35\.css\?v=38g2/);
+assert.match(html, /features\.js\?v=38g2/);
+assert.match(sw, /rotta-canonica-v48-package-g2-1/);
 // Dati intatti: nessuna cancellazione, nessuna nuova chiave.
 assert.doesNotMatch(features, /localStorage\.clear|removeItem\(STORAGE|removeItem\(EXTRA_KEY/);
 assert.doesNotMatch(features, /CONTINUA.*_KEY|continue-watch.*localStorage/);
