@@ -1,0 +1,66 @@
+/* Pacchetto G tappa 2: percorso saghe e statistiche.
+   Caricato per ultimo nel bundle. Pulsanti grandi, chiaro e scuro. */
+.g2-saga-path,.g2-stats{margin:16px 0;padding:18px;border-radius:20px}
+.g2-kicker{display:block;font-size:12px;font-weight:900;letter-spacing:.12em;color:#8a5a00}
+.g2-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.g2-head h3,.g2-stats h3{margin:4px 0 6px;font-size:22px;line-height:1.2}
+.g2-head p{margin:0;max-width:52ch}
+.g2-next-box{display:grid;gap:6px;min-width:min(260px,100%);padding:14px;border-radius:16px;border:2px solid #b3261e;background:#fdeceb;color:#1f3340}
+.g2-next-box span{font-size:13px;font-weight:900;letter-spacing:.06em;color:#b3261e}
+.g2-next-box b{font-size:17px;line-height:1.3}
+.g2-btn{min-height:48px}
+.g2-go-next{width:100%;font-size:16px}
+.g2-saga-list{display:grid;gap:10px;margin-top:16px}
+.g2-saga{border:2px solid #c9b98a;border-radius:16px;background:#fff;color:#1f3340;overflow:hidden}
+.g2-saga.is-next{border-color:#b3261e;box-shadow:inset 0 0 0 2px #b3261e}
+.g2-saga-head{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 14px;cursor:pointer;list-style:none}
+.g2-saga-head::-webkit-details-marker{display:none}
+.g2-saga-badge{flex:0 0 auto;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:14px;background:#fff3d6;border:2px solid #c9b98a}
+.g2-saga-copy{display:grid;gap:4px;flex:1;min-width:0}
+.g2-saga-copy b{font-size:17px;line-height:1.25;overflow-wrap:break-word}
+.g2-saga-copy small,.g2-arc-copy small,.g2-stat-copy small{font-size:13px;line-height:1.35;color:#405a68}
+.g2-next-badge{display:inline-block;background:#b3261e;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900;vertical-align:middle}
+.g2-bar{display:block;height:10px;border-radius:999px;background:#e8ddc2;overflow:hidden}
+.g2-bar>span{display:block;height:100%;border-radius:999px;background:#b3261e}
+.g2-saga-body{padding:0 14px 14px}
+.g2-saga-body p{margin:0 0 12px;line-height:1.45}
+.g2-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.g2-actions .g2-btn{flex:1 1 150px}
+.g2-arc-list,.g2-stat-list{display:grid;gap:8px}
+.g2-arc-row,.g2-stat-row{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid #e0d2a8;border-radius:14px;background:#fffaf0}
+.g2-arc-row.is-next{border-color:#b3261e;background:#fdeceb}
+.g2-arc-copy,.g2-stat-copy{display:grid;gap:4px;flex:1;min-width:0}
+.g2-arc-copy b,.g2-stat-copy b{font-size:15px;line-height:1.3;overflow-wrap:break-word}
+.g2-arc-row .g2-btn{flex:0 0 auto}
+.g2-stats h4{margin:20px 0 10px;font-size:18px}
+.g2-metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.g2-metric{padding:14px;border:1.5px solid #e0d2a8;border-radius:16px;background:#fff;color:#1f3340;display:grid;gap:4px}
+.g2-metric b{font-size:20px;line-height:1.2}
+.g2-metric span{font-size:13px;line-height:1.4;color:#405a68}
+.g2-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin:14px 0 6px}
+.g2-month{display:grid;gap:4px;justify-items:center;text-align:center}
+.g2-month-bar{width:100%;max-width:44px;height:88px;display:flex;align-items:flex-end;border-radius:10px;background:#f0e6cb;overflow:hidden}
+.g2-month-bar>span{display:block;width:100%;min-height:3px;background:#0b6e8c;border-radius:10px 10px 0 0}
+.g2-month b{font-size:15px}
+.g2-month small{font-size:12px;color:#405a68;text-transform:capitalize}
+.g2-note{line-height:1.5;margin:10px 0}
+.g2-arc-details{margin-top:14px}
+.g2-arc-details>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;font-size:16px}
+.g2-ratings{display:grid;gap:8px;margin:10px 0}
+.g2-rating-row{display:grid;grid-template-columns:92px 1fr 36px;gap:10px;align-items:center}
+.g2-rating-row span:first-child{color:#8a5a00;letter-spacing:1px}
+html[data-color-scheme="dark"] .g2-kicker{color:#e9bc66}
+html[data-color-scheme="dark"] .g2-next-box{background:#0a2739;border-color:#e9bc66;color:#f3eadb}
+html[data-color-scheme="dark"] .g2-next-box span{color:#e9bc66}
+html[data-color-scheme="dark"] .g2-saga{background:#163a50;border-color:#2c5a70;color:#f3eadb}
+html[data-color-scheme="dark"] .g2-saga.is-next{border-color:#e9bc66;box-shadow:inset 0 0 0 2px #e9bc66}
+html[data-color-scheme="dark"] .g2-saga-badge{background:#0a2739;border-color:#2c5a70}
+html[data-color-scheme="dark"] .g2-saga-copy small,html[data-color-scheme="dark"] .g2-arc-copy small,html[data-color-scheme="dark"] .g2-stat-copy small,html[data-color-scheme="dark"] .g2-metric span,html[data-color-scheme="dark"] .g2-month small{color:#c7d8df}
+html[data-color-scheme="dark"] .g2-bar{background:#0a2739}
+html[data-color-scheme="dark"] .g2-bar>span{background:#e9bc66}
+html[data-color-scheme="dark"] .g2-arc-row,html[data-color-scheme="dark"] .g2-stat-row,html[data-color-scheme="dark"] .g2-metric{background:#102f42;border-color:#2c5a70;color:#f3eadb}
+html[data-color-scheme="dark"] .g2-arc-row.is-next{border-color:#e9bc66;background:#0a2739}
+html[data-color-scheme="dark"] .g2-month-bar{background:#0a2739}
+html[data-color-scheme="dark"] .g2-month-bar>span{background:#e9bc66}
+html[data-color-scheme="dark"] .g2-rating-row span:first-child{color:#e9bc66}
+@media (max-width:480px){.g2-saga-path,.g2-stats{padding:14px}.g2-arc-row{align-items:stretch;flex-direction:column}.g2-arc-row .g2-btn{width:100%}.g2-rating-row{grid-template-columns:78px 1fr 32px}}

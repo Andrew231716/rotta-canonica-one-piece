@@ -566,7 +566,158 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  <section class="paper-panel"><h3>${art('compass')} Fonti e attribuzioni</h3><p>I titoli e le sinossi italiane sono tratti dalle schede della community di One Piece Wiki Italia; le corrispondenze capitolo/pagina sono tratte da Template:WC. Le attribuzioni e le revisioni sono conservate nei metadati delle singole schede.</p><p>I contenuti della community Fandom sono disponibili con licenza <b>CC BY-SA 3.0</b>, salvo diversa indicazione. I titoli Jikan/MyAnimeList sono usati solo come fallback quando manca una scheda italiana.</p><div class="attribution-links"><a href="https://onepiece.fandom.com/it/wiki/Episodi_e_film" target="_blank" rel="noopener noreferrer">One Piece Wiki Italia</a><a href="https://onepiece.fandom.com/wiki/Template:WC" target="_blank" rel="noopener noreferrer">Template:WC</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Licenza CC BY-SA 3.0</a></div><p class="smallprint">Rotta Canonica è un progetto fan non ufficiale e non è affiliato a Eiichirō Oda, Shueisha, Toei Animation o Fandom.</p></section></div></div>`}
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
  <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
-function moreStats(){return `<div class="paper-panel extras-quick"><div><h3>Il viaggio continua</h3><p>${extra.favorites.length} episodi preferiti · ${notesSummary().length} note · ${ACHIEVEMENTS.filter(a=>a.test()).length} ricompense.</p></div><div class="row-buttons"><button class="button small secondary" data-tab="journal">Diario</button><button class="button small secondary" data-tab="achievements">Ricompense</button><button class="button small secondary" data-tab="settings">Impostazioni</button></div></div>`}
+/* Pacchetto G tappa 2: percorso saghe e statistiche arricchite.
+   Solo lettura dei dati esistenti (visti, date di visione, voti,
+   preferiti, note): nessun dato eliminato, nessuna nuova chiave. */
+function sagaCanonNumbers(g){return allCanon.filter(n=>n>=g.first&&(n<=g.last||(g.name==='Saga finale'&&n>BASE_MAX)))}
+function arcCanonNumbers(a){return allCanon.filter(n=>n>=a[1]&&n<=a[2])}
+function g2ProgressBar(label,done,total){
+ const pct=total?Math.round(done/total*100):100;
+ return `<span class="g2-bar" role="progressbar" aria-label="${cleanText(label)}: ${done} di ${total} episodi visti" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${pct}%"></span></span>`;
+}
+function sagaPathMarkup(){
+ const next=getNext(),c=counts();
+ const arcs=arcData.map((a,i)=>({a,i})).filter(({a})=>a[1]<=BASE_MAX);
+ const nextSaga=next?SAGA_GROUPS.find(g=>next>=g.first&&(next<=g.last||(g.name==='Saga finale'&&next>BASE_MAX))):null;
+ const nextLock=next?blocked(next):false;
+ const rows=SAGA_GROUPS.map((g,gi)=>{
+  const lock=sagaBlocked(g.first);
+  const nums=sagaCanonNumbers(g),done=nums.filter(n=>watched.has(n)).length;
+  const pct=nums.length?Math.round(done/nums.length*100):100;
+  const here=!!next&&nextSaga===g;
+  const status=lock?'Protetta dagli spoiler':pct===100?'Completata':here?'Sei qui':done>0?'In corso':'Da esplorare';
+  const sagaArcs=arcs.filter(({a})=>a[3]===g.name);
+  const arcRows=sagaArcs.map(({a,i})=>{
+   const an=arcCanonNumbers(a),ad=an.filter(n=>watched.has(n)).length;
+   const aLock=blocked(a[1]);
+   const aHere=!!next&&next>=a[1]&&next<=a[2];
+   return `<div class="g2-arc-row ${aHere?'is-next':''}">
+    <div class="g2-arc-copy"><b>${aHere?'▶ ':''}${cleanText(aLock?'Arco inesplorato':a[0])}</b><small>Ep. ${a[1]}–${a[2]} · ${ad}/${an.length} visti${aHere?' · prossimo passo: ep. '+next:''}</small>${g2ProgressBar(aLock?'Arco protetto':a[0],ad,an.length)}</div>
+    ${aLock?`<button type="button" class="button small secondary g2-btn" data-action="spoiler-reveal" data-reveal="ep:${a[1]}">Mostra comunque</button>`:`<button type="button" class="button small secondary g2-btn" data-action="g2-open-arc" data-arc="${i}">Apri arco</button>`}
+   </div>`;
+  }).join('');
+  return `<details class="g2-saga ${here?'is-next':''} ${lock?'is-locked':''}" ${here?'open':''}>
+   <summary class="g2-saga-head">
+    <span class="g2-saga-badge" aria-hidden="true">${lock?'?':g.emoji}</span>
+    <span class="g2-saga-copy"><b>${gi+1}. ${cleanText(lock?'Isola inesplorata':g.name)}${here?' <span class="g2-next-badge">▶ Prossimo passo</span>':''}</b>
+    <small>Ep. ${g.first}–${g.last} · ${done}/${nums.length} visti · ${pct}% · ${status}</small>
+    ${g2ProgressBar(lock?'Saga protetta':g.name,done,nums.length)}</span>
+   </summary>
+   <div class="g2-saga-body">
+    ${lock?`<p>La protezione spoiler «${SPOILER_LEVELS[spoilerLevel()]}» nasconde nome e archi di questa saga finché non avanzi.</p>
+    <div class="g2-actions"><button type="button" class="button small secondary g2-btn" data-action="spoiler-reveal" data-reveal="saga:${g.first}">Mostra comunque questa saga</button></div>`
+    :`<p>${cleanText(g.description)}</p>
+    <div class="g2-actions">
+     <button type="button" class="button small primary g2-btn" data-action="map-open-episodes" data-first="${g.first}">Apri episodi</button>
+     <button type="button" class="button small secondary g2-btn" data-action="g2-saga-all" data-first="${g.first}">${done===nums.length&&nums.length?'Rimetti saga da vedere':'Segna saga vista'}</button>
+    </div>
+    <div class="g2-arc-list">${arcRows}</div>`}
+   </div>
+  </details>`;
+ }).join('');
+ return `<section class="paper-panel g2-saga-path" aria-label="Percorso delle saghe">
+  <div class="g2-head"><div><span class="g2-kicker">PERCORSO DELLE SAGHE</span>
+  <h3>11 saghe · ${arcs.length} archi, in ordine</h3>
+  <p>${c.done} di ${c.total} episodi del percorso visti (${c.percent}%). Tocca una saga per vedere i suoi archi.</p></div>
+  ${next?`<div class="g2-next-box"><span>▶ Prossimo passo</span><b>Episodio ${next}${nextLock?'':' · '+cleanText(nextSaga?nextSaga.name:'')}</b>
+  <button type="button" class="button primary g2-btn g2-go-next" data-action="g2-go-next">Vai al prossimo passo</button></div>`
+  :`<div class="g2-next-box"><span>▶ Prossimo passo</span><b>Percorso completato 🎉</b></div>`}
+  </div>
+  <div class="g2-saga-list">${rows}</div>
+ </section>`;
+}
+function computeVoyageStats(nowMs){
+ const now=Number.isFinite(nowMs)?nowMs:Date.now(),DAY=86400000;
+ const c=counts();
+ const fillerSeen=[...watched].filter(n=>filler.has(n)).length;
+ const dated=Object.entries(extra.watchedAt||{})
+  .map(([k,v])=>({n:Number(k),t:Date.parse(v)}))
+  .filter(x=>Number.isInteger(x.n)&&watched.has(x.n)&&Number.isFinite(x.t)&&x.t<=now);
+ const last30=dated.filter(x=>x.t>now-30*DAY).length;
+ const last28=dated.filter(x=>x.t>now-28*DAY).length;
+ const weeklyAvg=last28/4;
+ const months=[];
+ for(let i=5;i>=0;i--){
+  const d=new Date(now);d.setDate(1);d.setMonth(d.getMonth()-i);
+  const y=d.getFullYear(),m=d.getMonth();
+  months.push({label:d.toLocaleDateString('it-IT',{month:'short'}),count:dated.filter(x=>{const t=new Date(x.t);return t.getFullYear()===y&&t.getMonth()===m}).length});
+ }
+ const undated=Math.max(0,c.done-dated.length);
+ const ratings=[0,0,0,0,0];let ratingSum=0,ratingCount=0;
+ for(const v of Object.values(extra.ratings||{})){
+  const r=Math.round(Number(v));
+  if(r>=1&&r<=5){ratings[r-1]++;ratingSum+=r;ratingCount++}
+ }
+ const next=getNext();
+ const nextSaga=next?SAGA_GROUPS.find(g=>next>=g.first&&(next<=g.last||(g.name==='Saga finale'&&next>BASE_MAX))):null;
+ const sagaRemaining=nextSaga?sagaCanonNumbers(nextSaga).filter(n=>!watched.has(n)).length:0;
+ const etaDate=weeklyAvg>0&&c.remaining>0?new Date(now+(c.remaining/weeklyAvg)*7*DAY):null;
+ const sagaEtaDate=weeklyAvg>0&&sagaRemaining>0?new Date(now+(sagaRemaining/weeklyAvg)*7*DAY):null;
+ return {
+  done:c.done,total:c.total,remaining:c.remaining,percent:c.percent,
+  fillerTotal:filler.size,fillerSeen,catalogTotal:BASE_MAX,
+  watchedHours:c.done*24/60,remainingHours:c.remaining*24/60,
+  datedCount:dated.length,undated,last30,weeklyAvg,months,
+  ratings,ratingCount,ratingAvg:ratingCount?ratingSum/ratingCount:0,
+  favorites:(extra.favorites||[]).length,
+  notes:notesSummary().length,
+  achievements:ACHIEVEMENTS.filter(a=>a.test()).length,achievementsTotal:ACHIEVEMENTS.length,
+  next,nextSaga,sagaRemaining,etaDate,sagaEtaDate,
+  sagas:SAGA_GROUPS.map(g=>{const nums=sagaCanonNumbers(g);return{g,done:nums.filter(n=>watched.has(n)).length,total:nums.length,lock:sagaBlocked(g.first)}}),
+  arcs:arcData.map((a,i)=>({a,i})).filter(({a})=>a[1]<=BASE_MAX).map(({a,i})=>{const nums=arcCanonNumbers(a);return{a,i,done:nums.filter(n=>watched.has(n)).length,total:nums.length,lock:blocked(a[1])}})
+ };
+}
+function g2Hours(hours){
+ if(hours<1)return Math.round(hours*60)+' minuti';
+ const h=Math.floor(hours),m=Math.round((hours-h)*60);
+ return 'circa '+h+(h===1?' ora':' ore')+(m?' e '+m+' minuti':'');
+}
+function g2DateLabel(d){return d?d.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):null}
+function voyageStatsMarkup(){
+ const s=computeVoyageStats();
+ const maxMonth=Math.max(1,...s.months.map(m=>m.count));
+ const maxRating=Math.max(1,...s.ratings);
+ const sagaRows=s.sagas.map(({g,done,total,lock})=>`<div class="g2-stat-row">
+   <div class="g2-stat-copy"><b>${cleanText(lock?'Isola inesplorata':g.name)}</b><small>Ep. ${g.first}–${g.last} · ${done}/${total} · ${total?Math.round(done/total*100):100}%</small>${g2ProgressBar(lock?'Saga protetta':g.name,done,total)}</div></div>`).join('');
+ const arcRows=s.arcs.map(({a,done,total,lock})=>`<div class="g2-stat-row">
+   <div class="g2-stat-copy"><b>${cleanText(lock?'Arco inesplorato':a[0])}</b><small>Ep. ${a[1]}–${a[2]} · ${done}/${total} · ${total?Math.round(done/total*100):100}%</small>${g2ProgressBar(lock?'Arco protetto':a[0],done,total)}</div></div>`).join('');
+ return `<section class="paper-panel g2-stats" aria-label="Statistiche del viaggio">
+  <span class="g2-kicker">STATISTICHE DEL VIAGGIO</span>
+  <h3>I tuoi numeri veri</h3>
+  <div class="g2-metric-grid">
+   <div class="g2-metric"><b>${s.done}/${s.total}</b><span>Episodi del percorso visti (${s.percent}%)</span></div>
+   <div class="g2-metric"><b>${s.remaining}</b><span>Episodi del percorso da vedere</span></div>
+   <div class="g2-metric"><b>${s.fillerTotal}</b><span>Filler esclusi dal percorso</span></div>
+   <div class="g2-metric"><b>${s.catalogTotal}</b><span>Episodi nel catalogo</span></div>
+   <div class="g2-metric"><b>${g2Hours(s.watchedHours)}</b><span>Tempo guardato (stima: circa 24 minuti a episodio)</span></div>
+   <div class="g2-metric"><b>${g2Hours(s.remainingHours)}</b><span>Tempo per finire il percorso (stima)</span></div>
+  </div>
+  <h4>Il tuo ritmo</h4>
+  ${s.datedCount?`<div class="g2-metric-grid">
+   <div class="g2-metric"><b>${s.last30}</b><span>Episodi visti negli ultimi 30 giorni</span></div>
+   <div class="g2-metric"><b>${s.weeklyAvg.toLocaleString('it-IT',{maximumFractionDigits:1})}</b><span>Episodi a settimana (media ultime 4 settimane)</span></div>
+   <div class="g2-metric"><b>${s.undated}</b><span>Visti senza data registrata</span></div>
+  </div>
+  <div class="g2-months" aria-label="Episodi visti negli ultimi sei mesi">${s.months.map(m=>`<div class="g2-month"><span class="g2-month-bar"><span style="height:${Math.round(m.count/maxMonth*100)}%"></span></span><b>${m.count}</b><small>${cleanText(m.label)}</small></div>`).join('')}</div>
+  <p class="g2-note">${s.etaDate?`A questo ritmo (stima) finirai ${s.nextSaga&&!sagaBlocked(s.nextSaga.first)?'la saga '+cleanText(s.nextSaga.name)+' intorno al <b>'+g2DateLabel(s.sagaEtaDate)+'</b> e ':''}tutto il percorso intorno al <b>${g2DateLabel(s.etaDate)}</b>. È una stima dal tuo ritmo recente, non una promessa.`:'Negli ultimi 28 giorni non risultano visioni datate: la data stimata di fine percorso non è calcolabile.'}
+  ${s.undated?` ${s.undated} episodi risultano visti senza data (segnati prima della registrazione delle date o importati): non vengono inventate date per loro, quindi il ritmo usa solo le ${s.datedCount} visioni datate.`:''}</p>`
+  :`<p class="g2-note">Ancora nessuna visione con data registrata: il ritmo apparirà quando segnerai nuovi episodi visti. ${s.undated?s.undated+' episodi risultano visti senza data e non vengono inventate date per loro.':''}</p>`}
+  <h4>Progressi per saga</h4>
+  <div class="g2-stat-list">${sagaRows}</div>
+  <details class="g2-arc-details"><summary>Progressi per arco (${s.arcs.length} archi)</summary>
+  <div class="g2-stat-list">${arcRows}</div></details>
+  <h4>I tuoi voti</h4>
+  ${s.ratingCount?`<p class="g2-note">Media <b>${s.ratingAvg.toLocaleString('it-IT',{maximumFractionDigits:1})} su 5</b> · ${s.ratingCount} episodi valutati.</p>
+  <div class="g2-ratings">${[5,4,3,2,1].map(r=>`<div class="g2-rating-row"><span>${'★'.repeat(r)}</span><span class="g2-bar"><span style="width:${Math.round(s.ratings[r-1]/maxRating*100)}%"></span></span><b>${s.ratings[r-1]}</b></div>`).join('')}</div>`
+  :`<p class="g2-note">Nessun voto ancora: apri la scheda di un episodio e tocca le stelle.</p>`}
+  <div class="g2-metric-grid">
+   <div class="g2-metric"><b>${s.favorites}</b><span>Episodi preferiti</span></div>
+   <div class="g2-metric"><b>${s.notes}</b><span>Note nel diario</span></div>
+   <div class="g2-metric"><b>${s.achievements}/${s.achievementsTotal}</b><span>Ricompense sbloccate</span></div>
+  </div>
+ </section>`;
+}
+function moreStats(){return voyageStatsMarkup()+ `<div class="paper-panel extras-quick"><div><h3>Il viaggio continua</h3><p>${extra.favorites.length} episodi preferiti · ${notesSummary().length} note · ${ACHIEVEMENTS.filter(a=>a.test()).length} ricompense.</p></div><div class="row-buttons"><button class="button small secondary" data-tab="journal">Diario</button><button class="button small secondary" data-tab="achievements">Ricompense</button><button class="button small secondary" data-tab="settings">Impostazioni</button></div></div>`}
 async function loadCatalog(){try{const r=await fetch('/data/episodes-index.json');if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={title:typeof e.title==='string'&&e.title.trim()?e.title:null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,aired:typeof e.aired==='string'?e.aired:null,hasSummary:e.hasSummary?1:0,summaryStatus:e.summaryStatus||null,summary:null,chapterDetails:[],source:null,titleSource:null,summarySource:null,chapterSource:null,editorialSource:null,verifiedAt:null,summaryLanguage:null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
 function ensureCatalogDetails(){if(catalogDetailsLoaded)return Promise.resolve(true);if(catalogDetailsPromise)return catalogDetailsPromise;catalogDetailsPromise=(async()=>{try{const r=await fetch('/data/episodes-details.json');if(!r.ok)throw Error('details unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid details');for(const e of d.episodes){const base=catalog[e.n];if(!base)continue;base.summary=typeof e.summary==='string'?e.summary:null;base.summaryLanguage=e.summaryLanguage||null;base.chapterDetails=Array.isArray(e.chapterDetails)?e.chapterDetails:[];base.source=e.source||null;base.titleSource=e.titleSource||null;base.summarySource=e.summarySource||null;base.chapterSource=e.chapterSource||null;base.editorialSource=e.editorialSource||null;base.verifiedAt=e.verifiedAt||null}catalogDetailsLoaded=true;return true}catch(e){console.warn('Dettagli catalogo non caricati',e);catalogDetailsPromise=null;return false}})();return catalogDetailsPromise}
 function trackWatched(n,nowWatched){extra.watchEdits[n]={value:!!nowWatched,at:Date.now()};if(nowWatched)extra.watchedAt[n]=new Date().toISOString();else delete extra.watchedAt[n]}
@@ -784,6 +935,9 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'search-more':showRouteResults(Number(t.dataset.limit));return true;
  case 'search-map':{const first=Number(t.dataset.first);if(blocked(first))return true;selectedMapFirst=first;closeModal(false);setTab('map');const stop=document.querySelector('.gl-island[data-first="'+first+'"],.map-stop[data-first="'+first+'"]');stop?.focus({preventScroll:true});stop?.scrollIntoView({block:'center',behavior:motionScrollBehavior()});document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});return true}
  case 'go-next':openEpisode(getNext()||start);return true;
+ case 'g2-go-next':{const next=getNext();if(!next){toast('Percorso completato 🎉');return true}openEpisode(next);return true}
+ case 'g2-open-arc':{const i=Number(t.dataset.arc);if(!arcData[i])return true;tab='path';search='';openArc=i;render();syncRoute('push');setTimeout(()=>document.getElementById('arc-'+i)?.scrollIntoView({behavior:motionScrollBehavior(),block:'center'}),50);return true}
+ case 'g2-saga-all':{const g=SAGA_GROUPS.find(x=>x.first===Number(t.dataset.first));if(!g||sagaBlocked(g.first)){toast('Saga ancora protetta dagli spoiler');return true}const ns=sagaCanonNumbers(g);const allDone=ns.length&&ns.every(n=>watched.has(n));confirmBulk(ns,!allDone,allDone?'Rimettere da vedere tutta la saga?':'Segnare vista tutta la saga?');return true}
  case 'detail':if(Number.isInteger(n)&&n>=1&&(n<=BASE_MAX||!!releaseByNumber(n)))episodeDetail(n);return true;
  case 'detail-watch':if(allCanon.includes(n)){const before=unlockedAchievementIds();const snapshot=snapshotWatched([n]);const nowWatched=!watched.has(n);nowWatched?(watched.add(n),trackWatched(n,true)):(watched.delete(n),trackWatched(n,false));saveAll();refreshEpisodeDetail(n);celebrateNewAchievements(before);toastWithUndo(nowWatched?`Episodio ${n} segnato come visto`:`Episodio ${n} rimesso da vedere`,snapshot)}return true;
  case 'session-watch':{const snapshot=snapshotWatched([n]);const r=markEpisodeSeen(n);if(!r.ok){toast(r.reason==='filler'?'I filler non entrano nel percorso':'Episodio non disponibile');return true}render();const following=getNext();if(r.changed)toastWithUndo(following?`Episodio ${n} visto · prossimo: ${following}`:`Episodio ${n} visto · percorso completato`,snapshot);else toast('Già segnato come visto');return true}
