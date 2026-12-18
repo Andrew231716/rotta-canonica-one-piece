@@ -560,8 +560,8 @@ function toastWithUndo(message,snapshot){
  t.replaceChildren();
  const text=document.createElement('span');text.textContent=message;
  const btn=document.createElement('button');btn.type='button';btn.className='toast-undo';btn.textContent='Annulla';
- btn.addEventListener('click',()=>{t.classList.remove('visible');restoreWatchedSnapshot(snapshot)});
- t.append(text,btn);t.classList.add('visible');
+ btn.addEventListener('click',()=>{window.__rottaUndoToastUntil=0;t.classList.remove('visible');restoreWatchedSnapshot(snapshot)});
+ t.append(text,btn);t.classList.add('visible');window.__rottaUndoToastUntil=Date.now()+9000;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),9000);
 }
 function changedByBulk(numbers,asWatched){
@@ -635,36 +635,65 @@ function sessionEpisodeTitle(n){
  const title=info?.title&&info.title!==`Episodio ${n}`?info.title:`Episodio ${n}`;
  return title;
 }
+/* Pacchetto C: Continua a guardare vero. Stessi dati di sempre:
+   nessun dato eliminato, nessuna nuova chiave di salvataggio. */
+function formatWatchEstimate(episodes){
+ const minutes=Math.max(0,episodes)*24;
+ if(minutes<60)return minutes+' minuti';
+ const hours=Math.floor(minutes/60),rest=minutes%60;
+ return hours+(hours===1?' ora':' ore')+(rest?' e '+rest+' minuti':'');
+}
+function continueProgressBar(label,done,total){
+ const pct=total?Math.round(done/total*100):100;
+ return `<div class="continue-progress"><span>${label}: <b>${done} di ${total}</b> (${pct}%)</span><span class="continue-bar" role="progressbar" aria-label="${label}: ${done} di ${total} episodi visti" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${pct}%"></span></span></div>`;
+}
 function watchSessionPanel(){
  const next=getNext();
  const days=daysSinceLastWatch();
  const pauseNote=days!==null&&days>=3
   ?`<p class="watch-session-pause">Torni dopo ${days} giorni. Riprendi senza spoiler dal punto sicuro della tua rotta.</p>`
-  :'';
+  :'' ;
+ const c=counts();
  if(!next){
-  return `<section class="watch-session is-complete" aria-label="Sessione di visione" data-session="complete">
-   <div class="watch-session-copy"><span class="watch-session-kicker">SESSIONE DI VISIONE</span>
-   <b>Rotta completata</b><small>Non ci sono altri episodi canonici da segnare sul percorso attuale.</small>${pauseNote}</div>
-   <div class="watch-session-actions"><button type="button" class="button secondary small" data-tab="achievements">${art('chest','button-art')} Ricompense</button><button type="button" class="button secondary small" data-tab="journal">${art('loot','button-art')} Diario</button></div>
+  return `<section class="watch-session continue-watch is-complete" aria-label="Continua a guardare" data-session="complete">
+   <div class="watch-session-copy"><span class="watch-session-kicker">CONTINUA A GUARDARE · PERCORSO COMPLETATO</span>
+   <b>Rotta completata 🎉</b><small>Hai visto tutti i ${c.total} episodi del percorso. Puoi esplorare i filler, controllare le nuove uscite o rivedere i tuoi preferiti.</small>${pauseNote}
+   ${continueProgressBar('Percorso',c.done,c.total)}</div>
+   <div class="watch-session-actions"><button type="button" class="button primary small" data-tab="episodes">${art('episode','button-art')} Nuove uscite</button><button type="button" class="button secondary small" data-tab="filler">${art('flag','button-art')} Filler</button><button type="button" class="button secondary small" data-tab="achievements">${art('chest','button-art')} Ricompense</button><button type="button" class="button secondary small" data-tab="journal">${art('loot','button-art')} Diario</button></div>
   </section>`;
  }
  const arc=episodeArc(next);
+ const arcIndex=arcData.findIndex(a=>next>=a[1]&&next<=a[2]);
+ const lock=blocked(next);
  const sagaLabel=spoilerName(next,arc[3]||arc[0]||'Rotta');
+ const arcLabel=lock?'Arco protetto dagli spoiler':arc[0];
  const title=sessionEpisodeTitle(next);
- const done=watched.has(next);
- return `<section class="watch-session" aria-label="Sessione di visione" data-session-ep="${next}">
+ const titleMissing=!lock&&title===`Episodio ${next}`;
+ const status=epStatusLabel(episodeStatus(next));
+ const sagaGroup=SAGA_GROUPS.find(g=>next>=g.first&&(next<=g.last||(g.name==='Saga finale'&&next>BASE_MAX)));
+ const sagaNumbers=sagaGroup?allCanon.filter(n=>n>=sagaGroup.first&&(n<=sagaGroup.last||(sagaGroup.name==='Saga finale'&&n>BASE_MAX))):[];
+ const sagaDone=sagaNumbers.filter(n=>watched.has(n)).length;
+ const arcNumbers=arcIndex>=0?allCanon.filter(n=>n>=arcData[arcIndex][1]&&n<=arcData[arcIndex][2]):[];
+ const arcDone=arcNumbers.filter(n=>watched.has(n)).length;
+ const sagaRemaining=sagaNumbers.length-sagaDone;
+ const noProgress=c.done===0;
+ const cover=arcIndex>=0?routeArt(arcIndex):sagaRibbon(arc[3]);
+ return `<section class="watch-session continue-watch" aria-label="Continua a guardare" data-session-ep="${next}">
+  <div class="continue-cover"><img src="${cover}" alt="${lock?'Paesaggio marino, prossima tappa protetta dagli spoiler':'Illustrazione della saga '+cleanText(sagaLabel)}" loading="lazy" decoding="async" class="${lock?'continue-cover-fog':''}"><span class="continue-ep-badge">EP. ${next}</span></div>
   <div class="watch-session-copy">
-   <span class="watch-session-kicker">${done?'IN SESSIONE · GIÀ VISTO':'SESSIONE DI VISIONE · PROSSIMO'}</span>
+   <span class="watch-session-kicker">${noProgress?'INIZIA IL PERCORSO':'CONTINUA A GUARDARE'}</span>
    <b>${cleanText(title)}</b>
-   <small>Episodio ${next} · ${cleanText(sagaLabel)}${done?' · già segnato':''}</small>
-   ${pauseNote}
+   <small>Episodio ${next} · ${cleanText(sagaLabel)} · ${cleanText(arcLabel)} · ${status}${titleMissing?' · titolo non ancora nel catalogo':''}</small>
+   ${noProgress?`<p class="watch-session-pause">Questo è il tuo primo episodio del percorso: i filler sono esclusi e la protezione spoiler è ${extra.spoiler?'attiva':'spenta'}.</p>`:pauseNote}
+   ${continueProgressBar('Percorso',c.done,c.total)}
+   ${sagaNumbers.length?continueProgressBar(lock?'Saga attuale':'Saga '+sagaLabel,sagaDone,sagaNumbers.length):''}
+   ${arcNumbers.length?continueProgressBar('Arco attuale',arcDone,arcNumbers.length):''}
+   <p class="continue-estimate">Tempo stimato per finire${sagaNumbers.length?' la saga: <b>circa '+formatWatchEstimate(sagaRemaining)+'</b> ·':''} il percorso: <b>circa ${formatWatchEstimate(c.remaining)}</b> (stima: circa 24 minuti a episodio). I filler sono esclusi dal percorso${showFiller?', anche se li vedi nelle liste':''}.</p>
   </div>
   <div class="watch-session-actions">
-   <button type="button" class="button secondary small" data-action="detail" data-ep="${next}">Scheda</button>
-   ${done
-     ?`<button type="button" class="button primary small" data-action="session-continue" data-ep="${next}">${art('route','button-art')} Continua al successivo</button>`
-     :`<button type="button" class="button secondary small" data-action="session-watch" data-ep="${next}">Segna visto</button>
-        <button type="button" class="button primary small" data-action="session-watch-continue" data-ep="${next}">${art('route','button-art')} Segna visto e continua</button>`}
+   <button type="button" class="button primary small" data-action="session-watch" data-ep="${next}">✓ Segna visto</button>
+   <button type="button" class="button secondary small" data-action="detail" data-ep="${next}">Apri la scheda</button>
+   <button type="button" class="button secondary small" data-action="session-watch-continue" data-ep="${next}">${art('route','button-art')} Segna visto e continua</button>
   </div>
   ${legalWatchMarkup(next)}
  </section>`;
@@ -726,7 +755,7 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'go-next':openEpisode(getNext()||start);return true;
  case 'detail':if(Number.isInteger(n)&&n>=1&&(n<=BASE_MAX||!!releaseByNumber(n)))episodeDetail(n);return true;
  case 'detail-watch':if(allCanon.includes(n)){const before=unlockedAchievementIds();const snapshot=snapshotWatched([n]);const nowWatched=!watched.has(n);nowWatched?(watched.add(n),trackWatched(n,true)):(watched.delete(n),trackWatched(n,false));saveAll();refreshEpisodeDetail(n);celebrateNewAchievements(before);toastWithUndo(nowWatched?`Episodio ${n} segnato come visto`:`Episodio ${n} rimesso da vedere`,snapshot)}return true;
- case 'session-watch':{const r=markEpisodeSeen(n);if(!r.ok){toast(r.reason==='filler'?'I filler non entrano nella sessione':'Episodio non disponibile');return true}render();toast(r.changed?'Segnato come visto':'Già segnato come visto');return true}
+ case 'session-watch':{const snapshot=snapshotWatched([n]);const r=markEpisodeSeen(n);if(!r.ok){toast(r.reason==='filler'?'I filler non entrano nel percorso':'Episodio non disponibile');return true}render();const following=getNext();if(r.changed)toastWithUndo(following?`Episodio ${n} visto · prossimo: ${following}`:`Episodio ${n} visto · percorso completato`,snapshot);else toast('Già segnato come visto');return true}
  case 'session-continue':
  case 'session-watch-continue':
  case 'detail-watch-continue':{

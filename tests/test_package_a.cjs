@@ -8,7 +8,7 @@ const app=read('app.js'),features=read('features.js'),html=read('index.html'),
 
 // Guarda legalmente anche in Home (sessione di visione), scheda resta apribile.
 assert.match(features,/watch-session-actions[\s\S]*legalWatchMarkup\(next\)/);
-assert.match(features,/data-action="detail" data-ep="\$\{next\}">Scheda/);
+assert.match(features,/data-action="detail" data-ep="\$\{next\}">Apri la scheda/);
 
 // Sezione rinominata in italiano semplice; Netflix solo come fatto nel testo.
 assert.match(app,/mobNavBtn\('recover','Recupera','bookmark'\)/);
@@ -46,7 +46,7 @@ assert.match(css,/font-size:13px!important/);
 assert.match(css,/\.ep\{min-height:48px/);
 assert.match(css,/min-height:44px/);
 assert.match(css,/\.toast-undo\{/);
-assert.match(html,/app-v35\.css\?v=38b1/);
-assert.match(sw,/rotta-canonica-v42-package-b-1/);
+assert.match(html,/app-v35\.css\?v=38c1/);
+assert.match(sw,/rotta-canonica-v43-package-c-1/);
 assert.match(sw,/\/app-v35\.css/);
 console.log('Package A quick-fix tests passed');
