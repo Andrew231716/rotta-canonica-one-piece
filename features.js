@@ -212,7 +212,7 @@ function legalWatchMarkup(n){
  ];
  return `<section class="legal-watch" aria-label="Guarda legalmente episodio ${n}"><b>▶ Guarda legalmente</b><p>Apri una piattaforma ufficiale e cerca l’episodio ${n}. La disponibilità può cambiare per piattaforma e Paese; JustWatch ti mostra dove è disponibile in Italia.</p><div class="legal-watch-links">${links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Guarda One Piece episodio ${n} su ${label} (si apre in una nuova scheda)">${label} ↗</a>`).join('')}</div></section>`;
 }
-function episodeDetail(n){const request=++detailRequest;if(n<=BASE_MAX&&!catalogDetailsLoaded)ensureCatalogDetails().then(ok=>{if(ok&&request===detailRequest&&document.querySelector('.episode-detail'))episodeDetail(n)});
+function episodeDetail(n){routeModalOpened('episode',n);const request=++detailRequest;if(n<=BASE_MAX&&!catalogDetailsLoaded)ensureCatalogDetails().then(ok=>{if(ok&&request===detailRequest&&document.querySelector('.episode-detail'))episodeDetail(n)});
  const x=epInfo(n),lock=blocked(n),detailLock=detailBlocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
  const defaultP=detailLock?'Sinossi nascosta dalla protezione spoiler («'+SPOILER_LEVELS[spoilerLevel()]+'»). Tocca «Mostra comunque» per vedere solo questo episodio.':x.summary||(n<=BASE_MAX&&!catalogDetailsLoaded?'Carico la sinossi e le fonti…':(x.summaryStatus==='missing-source-section'?'La scheda italiana non riporta una sinossi disponibile.':'Sinossi non ancora verificata nel catalogo. Puoi registrare qui le tue note personali.'));
  const chapterLabel=detailLock?'Nascosto':x.chapter?cleanText(x.chapter):x.chapterStatus==='no-manga-mapping'?'Nessun capitolo manga mappato':'Da verificare';
@@ -448,7 +448,7 @@ function characterView(){
 function characterDetail(i){
  const c=CHARACTERS[i];if(!c)return;
  if(characterBlocked(c)){toast('Manifesto ancora sigillato. Avanza sulla Rotta Maggiore o usa «Mostra comunque».');return;}
- wantedSeen.add(c.id);
+ routeModalOpened('character',c.id);wantedSeen.add(c.id);
  const saga=characterSaga(c);
  const collected=characterCollected(c);
  const firstCanon=allCanon.find(n=>n>=c.unlock)||c.unlock;
@@ -562,7 +562,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  ${typeof cloudPanel==='function'?cloudPanel():''}
  <section class="paper-panel"><h3>${art('chest')} Backup</h3><p>Esporta o importa i progressi in qualsiasi momento, anche senza account.</p><div class="row-buttons"><button class="button small primary" data-action="export">Esporta backup</button><button class="button small secondary" data-action="import">Importa backup</button><button class="button small secondary" data-action="share-backup">Condividi</button><button class="button small danger" data-action="reset">Azzera</button></div></section>
  <section class="paper-panel"><h3>${art('episode')} Archivio episodi</h3>${(()=>{const cov=catalogCoverage();return `<p class="smallprint">Catalogo: titoli verificati ${cov.titles} su ${cov.total}, capitoli manga ${cov.chapters} su ${cov.total}, sinossi ${cov.summaries} su ${cov.total}. I dati mancanti restano segnalati nelle schede.</p>`})()}<p>Archivio verificato 1–1155; nuove uscite consultabili fino all’episodio ${MAX}. I titoli, le sinossi e le pagine manga riportano la fonte direttamente nella scheda.</p><button class="button small secondary" data-action="catalog-import">Importa metadati (JSON)</button><p class="smallprint">Le puntate 1156 e successive restano fuori dal percorso canonico finché la classificazione non viene documentata.</p></section>
- <section class="paper-panel pwa-install-panel"><h3>${art('map')} Installa su iPhone</h3><ol class="ios-install-steps"><li>Apri Rotta Canonica in <b>Safari</b>, non nel browser interno di un social.</li><li>Tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b> e apri l’app dalla nuova icona.</li></ol><p>Per l’uso offline, apri una volta l’app con la connessione attiva e attendi il caricamento del catalogo. Il feed delle nuove puntate viene aggiornato quando torni online.</p><p class="smallprint">L’accesso email non trasferisce progressi o preferiti tra dispositivi. Per farlo manualmente usa Esporta/Importa backup.</p></section>
+ ${offlinePanelMarkup()}<section class="paper-panel pwa-install-panel"><h3>${art('map')} Installa su iPhone</h3><ol class="ios-install-steps"><li>Apri Rotta Canonica in <b>Safari</b>, non nel browser interno di un social.</li><li>Tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b> e apri l’app dalla nuova icona.</li></ol><p>Per l’uso offline, apri una volta l’app con la connessione attiva: la preparazione avviene in sottofondo (peso e limite dichiarati qui sopra). Il feed delle nuove puntate viene aggiornato quando torni online.</p><p class="smallprint">L’accesso email non trasferisce progressi o preferiti tra dispositivi. Per farlo manualmente usa Esporta/Importa backup.</p></section>
  <section class="paper-panel"><h3>${art('compass')} Fonti e attribuzioni</h3><p>I titoli e le sinossi italiane sono tratti dalle schede della community di One Piece Wiki Italia; le corrispondenze capitolo/pagina sono tratte da Template:WC. Le attribuzioni e le revisioni sono conservate nei metadati delle singole schede.</p><p>I contenuti della community Fandom sono disponibili con licenza <b>CC BY-SA 3.0</b>, salvo diversa indicazione. I titoli Jikan/MyAnimeList sono usati solo come fallback quando manca una scheda italiana.</p><div class="attribution-links"><a href="https://onepiece.fandom.com/it/wiki/Episodi_e_film" target="_blank" rel="noopener noreferrer">One Piece Wiki Italia</a><a href="https://onepiece.fandom.com/wiki/Template:WC" target="_blank" rel="noopener noreferrer">Template:WC</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Licenza CC BY-SA 3.0</a></div><p class="smallprint">Rotta Canonica è un progetto fan non ufficiale e non è affiliato a Eiichirō Oda, Shueisha, Toei Animation o Fandom.</p></section></div></div>`}
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
  <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
@@ -768,7 +768,7 @@ function toggleFavorite(n){if(extra.favorites.includes(n))extra.favorites=extra.
 function downloadJSON(obj,name){const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function refreshEpisodeDetail(n){
  const draft=document.getElementById('detail-notes')?.value;
- closeModal();render();episodeDetail(n);
+ closeModal(false,{keepRoute:true});render();episodeDetail(n);
  if(draft!==undefined)document.getElementById('detail-notes').value=draft;
 }
 async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
@@ -805,15 +805,15 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'favorite':{const f=toggleFavorite(n);if(document.querySelector('.modal-layer'))refreshEpisodeDetail(n);else render();toast(f?'Aggiunto ai preferiti':'Rimosso dai preferiti');return true}
  case 'rate':extra.ratings[n]=Number(t.dataset.score);extra.ratingEdits[n]=Date.now();saveExtra();refreshEpisodeDetail(n);return true;
  case 'note-save':{const val=String(document.getElementById('detail-notes')?.value||'').slice(0,2500);if(val.trim())extra.notes[n]=val;else delete extra.notes[n];extra.noteEdits[n]=Date.now();delete extra.noteDrafts[n];const saved=saveExtra();closeModal();render();toast(saved?'Nota salvata':'Nota in memoria: esporta i progressi');return true}
- case 'clear-episode-filters':episodeFilter='all';episodeSaga='all';episodeQuery='';episodePage=1;render();return true;
- case 'episodes-more':episodePage++;render();return true;
+ case 'clear-episode-filters':episodeFilter='all';episodeSaga='all';episodeQuery='';episodePage=1;render();syncRoute('replace');return true;
+ case 'episodes-more':episodePage++;render();syncRoute('replace');return true;
  case 'open-latest':{if(blocked(weeklyEpisodes.filter(confirmedForRoute)[0]?.number||0)){toast('Rotta protetta dagli spoiler');return true}episodeFilter='all';episodeSaga='Saga finale';episodeQuery='';episodePage=1;setTab('episodes');return true}
- case 'map-select':{const first=Number(t.dataset.first);if(!Number.isInteger(first))return true;if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;render();document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});document.querySelector('.gl-island[data-first="'+first+'"]')?.focus({preventScroll:true});return true}
+ case 'map-select':{const first=Number(t.dataset.first);if(!Number.isInteger(first))return true;if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;render();syncRoute('push');document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});document.querySelector('.gl-island[data-first="'+first+'"]')?.focus({preventScroll:true});return true}
  case 'map-open-episodes':{const first=Number(t.dataset.first);const group=SAGA_GROUPS.find(g=>g.first===first);if(!group||sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}episodeSaga=group.name;episodeFilter='canon';episodeQuery='';episodePage=1;setTab('episodes');toast('Episodi di '+group.name);return true}
  case 'map-open-arc':
- case 'map-saga':{let first=Number(t.dataset.first);if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;const group=SAGA_GROUPS.find(g=>g.first===first);const firstCanon=allCanon.find(n=>n>=first&&n<=(group?.last||1155))||first;const nextIn=allCanon.find(n=>n>=first&&n<=(group?.last||1155)&&!watched.has(n));const target=nextIn||firstCanon;const arc=arcData.findIndex(a=>a[1]<=target&&a[2]>=target);tab='path';openArc=arc>=0?arc:null;search='';render();setTimeout(()=>document.getElementById(`arc-${arc}`)?.scrollIntoView({behavior:motionScrollBehavior(),block:'center'}),50);return true}
+ case 'map-saga':{let first=Number(t.dataset.first);if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;const group=SAGA_GROUPS.find(g=>g.first===first);const firstCanon=allCanon.find(n=>n>=first&&n<=(group?.last||1155))||first;const nextIn=allCanon.find(n=>n>=first&&n<=(group?.last||1155)&&!watched.has(n));const target=nextIn||firstCanon;const arc=arcData.findIndex(a=>a[1]<=target&&a[2]>=target);tab='path';openArc=arc>=0?arc:null;search='';render();syncRoute('push');setTimeout(()=>document.getElementById(`arc-${arc}`)?.scrollIntoView({behavior:motionScrollBehavior(),block:'center'}),50);return true}
  case 'jump-episode':{const raw=document.getElementById('jump-episode')?.value;const n=Number(raw);if(!Number.isInteger(n)||n<1||n>MAX){toast('Inserisci un numero episodio valido');return true}openEpisode(n);return true}
- case 'filter-unwatched':episodeFilter='unwatched';episodePage=1;render();return true;
+ case 'filter-unwatched':episodeFilter='unwatched';episodePage=1;render();syncRoute('replace');return true;
  case 'episode-select-mode':{
   episodeSelectMode=!episodeSelectMode;
   if(!episodeSelectMode)episodeSelected.clear();
@@ -855,7 +855,7 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
   if(!Number.isInteger(n)||n<1||n>MAX){toast('Episodio non valido');return true}
   const ns=markableEpisodeNumbers(1,n);
   if(!ns.length){toast('Nessun episodio del percorso fino a qui');return true}
-  if(typeof closeModal==='function')closeModal(false);
+  if(typeof closeModal==='function'){const under=underlyingRoute();closeModal(false,{silent:true});replaceRoute(under)}
   confirmBulk(ns,true,`Segnare visti tutti fino all’episodio ${n}?`);
   return true;
  }
@@ -864,7 +864,7 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'jump-current':{const n=getNext();if(!n){toast('Hai completato la rotta');return true}openEpisode(n);return true}
  case 'hide-completed':extra.hideCompleted=!extra.hideCompleted;extra.settingsUpdatedAt=Date.now();saveExtra();render();toast(extra.hideCompleted?'Saghe completate nascoste':'Tutte le saghe visibili');return true;
  case 'spoiler-level':setSpoilerLevel(t.dataset.level);return true;
- case 'spoiler-reveal':{const key=t.dataset.reveal;if(key){revealedSpoilers.add(key);if(document.querySelector('.modal-layer'))closeModal(false);render();toast('Mostrato solo questo elemento. Il livello spoiler non cambia.')}return true}
+ case 'spoiler-reveal':{const key=t.dataset.reveal;if(key){revealedSpoilers.add(key);if(document.querySelector('.modal-layer')){const under=underlyingRoute();closeModal(false,{silent:true});replaceRoute(under)}render();toast('Mostrato solo questo elemento. Il livello spoiler non cambia.')}return true}
  case 'spoiler-toggle':setSpoilerLevel(spoilerLevel()==='full'?'none':'full');return true;
  case 'color-scheme':{const v=t.dataset.scheme;if(!['auto','light','dark'].includes(v))return true;extra.colorScheme=v;extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Aspetto: '+(v==='auto'?'Automatico, segue il tuo iPhone':v==='dark'?'Scuro':'Chiaro'));return true}
  case 'text-size':{const v=t.dataset.size;if(!['normal','large','xlarge'].includes(v))return true;extra.textSize=v;extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Dimensione testo aggiornata');return true}
@@ -883,6 +883,7 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  }
  case 'push-enable':{if(typeof enableDevicePush==='function')await enableDevicePush();return true}
  case 'push-disable':{if(typeof disableDevicePush==='function')await disableDevicePush();return true}
+ case 'offline-prepare':requestOfflinePrepare(true);toast('Preparazione offline avviata in sottofondo');setTimeout(refreshOfflineStatus,3000);return true;
  case 'catalog-import':modal('<h3>Importa metadati degli episodi</h3><p>JSON con <code>{"episodes":[{"n":92,"chapter":"130","summary":"Testo originale","source":{"url":"https://fonte.example/...","checkedAt":"2026-11-24"}}]}</code>. Occorre una fonte HTTPS; non modifica la classificazione filler/canonico.</p><input id="catalog-file" type="file" accept=".json,application/json"><div class="modal-buttons"><button class="button secondary" data-action="modal-cancel">Annulla</button><button class="button primary" data-action="catalog-confirm">Importa</button></div>');return true;
  case 'catalog-confirm':{const f=document.getElementById('catalog-file')?.files?.[0];if(!f){toast('Seleziona un file JSON');return true}try{if(f.size>1000000)throw Error('file too large');const d=JSON.parse(await f.text());if(!Array.isArray(d.episodes)||d.episodes.length>1155)throw Error('bad schema');let count=0;for(const ep of d.episodes){if(!Number.isInteger(ep.n)||ep.n<1||ep.n>BASE_MAX)continue;
  if(typeof ep.source?.url!=='string'||!/^https:\/\/[^\s]+$/i.test(ep.source.url)||!/^\d{4}-\d{2}-\d{2}$/.test(ep.source.checkedAt||''))continue;
@@ -931,10 +932,10 @@ function rewardModal(items){
 }
 
 /* v8 · Ricerca istantanea senza ricostruire le card e perdere il focus. */
-document.addEventListener('input',e=>{if(e.target?.id==='character-search'){characterQuery=e.target.value;applyCharacterFilters()}});
+document.addEventListener('input',e=>{if(e.target?.id==='character-search'){characterQuery=e.target.value;applyCharacterFilters();syncRoute('replace')}});
 document.addEventListener('change',e=>{
- if(e.target?.id==='character-filter'){characterFilter=e.target.value;applyCharacterFilters()}
- if(e.target?.id==='character-sort'){characterSort=['name','unlock','saga'].includes(e.target.value)?e.target.value:'saga';render()}
+ if(e.target?.id==='character-filter'){characterFilter=e.target.value;applyCharacterFilters();syncRoute('replace')}
+ if(e.target?.id==='character-sort'){characterSort=['name','unlock','saga'].includes(e.target.value)?e.target.value:'saga';render();syncRoute('replace')}
 });
 
 function searchKey(value){
@@ -981,3 +982,161 @@ document.addEventListener('input',e=>{
  const ok=saveExtra();
  document.getElementById('draft-status').textContent=ok?(Object.hasOwn(extra.noteDrafts,n)?'Bozza salvata sul dispositivo':'Nessuna modifica in bozza'):'Memoria non disponibile: esporta i progressi.';
 });
+
+/* Pacchetto F: navigazione vera con indirizzo hash, indietro/avanti veri,
+   ricarica sul posto, aggiornamento su tocco e offline onesto.
+   Nessun dato viene eliminato: le rotte vivono solo nell'indirizzo. */
+const ROUTE_SLUGS={path:'rotta',episodes:'episodi',map:'mappa',recover:'recupera',filler:'filler',stats:'progressi',characters:'personaggi',journal:'diario',achievements:'ricompense',settings:'impostazioni',more:'altro'};
+const ROUTE_TABS=Object.fromEntries(Object.entries(ROUTE_SLUGS).map(([t,s])=>[s,t]));
+let applyingRoute=false,modalRoute=null,lastRouteHash=null,routeScrollTimer=null;
+function routeParams(pairs){const p=new URLSearchParams();for(const[k,v]of pairs)if(v!==null&&v!==undefined&&v!==''&&v!==false)p.set(k,String(v));const s=p.toString();return s?'?'+s:''}
+function buildRoute(){
+ if(modalRoute?.kind==='episode')return '#/episodi/'+modalRoute.n;
+ if(modalRoute?.kind==='character')return '#/personaggi/'+encodeURIComponent(modalRoute.id);
+ const slug=ROUTE_SLUGS[tab]||'rotta';
+ if(tab==='path')return '#/rotta'+routeParams([['arco',openArc],['q',search]]);
+ if(tab==='episodes')return '#/episodi'+routeParams([['tipo',episodeFilter!=='canon'?episodeFilter:null],['saga',episodeSaga!=='all'?episodeSaga:null],['q',episodeQuery],['pagina',episodePage>1?episodePage:null]]);
+ if(tab==='map')return '#/mappa'+routeParams([['isola',selectedMapFirst]]);
+ if(tab==='characters')return '#/personaggi'+routeParams([['q',characterQuery],['filtro',characterFilter!=='all'?characterFilter:null],['ordine',characterSort!=='saga'?characterSort:null]]);
+ return '#/'+slug;
+}
+function parseRoute(hash){
+ const raw=String(hash||'').replace(/^#\/?/,'');
+ const [pathPart,queryPart='']=raw.split('?');
+ const parts=pathPart.split('/').filter(Boolean).map(s=>{try{return decodeURIComponent(s)}catch{return s}});
+ const q=new URLSearchParams(queryPart);
+ const slug=parts[0]||'rotta';
+ const route={tab:ROUTE_TABS[slug]||'path',params:q,detail:null,character:null};
+ if(slug==='episodi'&&parts[1]){const n=Number(parts[1]);if(Number.isInteger(n)&&n>=1&&n<=CATALOG_LIMIT)route.detail=n;route.tab='episodes'}
+ if(slug==='personaggi'&&parts[1]){route.character=parts[1];route.tab='characters'}
+ if(slug==='rotta'&&parts[1]==='arco'&&parts[2]!==undefined)q.set('arco',parts[2]);
+ if(slug==='mappa'&&parts[1])q.set('isola',parts[1]);
+ return route;
+}
+function saveRouteScroll(){try{history.replaceState({...history.state,rottaScroll:window.scrollY},'',location.hash||buildRoute())}catch{}}
+function pushRoute(hash){
+ if(applyingRoute||!hash||hash===location.hash){lastRouteHash=location.hash;return}
+ saveRouteScroll();
+ try{history.pushState({rottaScroll:0,rottaModal:!!modalRoute},'',hash)}catch{}
+ lastRouteHash=hash;
+}
+function replaceRoute(hash){
+ if(applyingRoute||!hash)return;
+ try{history.replaceState({...history.state,rottaScroll:window.scrollY},'',hash)}catch{}
+ lastRouteHash=hash;
+}
+function syncRoute(mode='replace'){const hash=buildRoute();if(mode==='push')pushRoute(hash);else replaceRoute(hash)}
+function routeModalOpened(kind,value){
+ const next=kind==='episode'?{kind,n:value}:{kind,id:value};
+ const same=modalRoute&&modalRoute.kind===next.kind&&(modalRoute.n===next.n&&modalRoute.id===next.id);
+ modalRoute=next;
+ if(!applyingRoute&&!same)pushRoute(buildRoute());
+}
+function underlyingRoute(){
+ if(modalRoute?.kind==='episode')return '#/episodi'+routeParams([['tipo',episodeFilter!=='canon'?episodeFilter:null],['saga',episodeSaga!=='all'?episodeSaga:null],['q',episodeQuery],['pagina',episodePage>1?episodePage:null]]);
+ if(modalRoute?.kind==='character')return '#/personaggi'+routeParams([['q',characterQuery],['filtro',characterFilter!=='all'?characterFilter:null],['ordine',characterSort!=='saga'?characterSort:null]]);
+ return buildRoute();
+}
+function applyRoute(route,state={},opts={}){
+ applyingRoute=true;
+ try{
+  if(typeof closeModal==='function')closeModal(false,{silent:true});
+  modalRoute=null;
+  tab=route.tab;
+  if(tab==='path'){
+   const arco=Number(route.params.get('arco'));
+   openArc=Number.isInteger(arco)&&arco>=0&&arco<arcData.length?arco:null;
+   search=route.params.get('q')||'';
+  }else{openArc=null;search=''}
+  if(tab==='episodes'){
+   episodeFilter=['canon','all','filler','mixed','unverified','unwatched','watched','favorites'].includes(route.params.get('tipo'))?route.params.get('tipo'):'canon';
+   episodeSaga=SAGA_GROUPS.some(g=>g.name===route.params.get('saga'))?route.params.get('saga'):'all';
+   episodeQuery=route.params.get('q')||'';
+   const pagina=Number(route.params.get('pagina'));
+   episodePage=Number.isInteger(pagina)&&pagina>=1&&pagina<=100?pagina:1;
+  }
+  if(tab==='map'){
+   const isola=Number(route.params.get('isola'));
+   selectedMapFirst=SAGA_GROUPS.some(g=>g.first===isola)?isola:null;
+  }
+  if(tab==='characters'){
+   characterQuery=route.params.get('q')||'';
+   characterFilter=['all','crew','encounters','discovered','locked','favorites'].includes(route.params.get('filtro'))?route.params.get('filtro'):'all';
+   characterSort=['saga','name','unlock'].includes(route.params.get('ordine'))?route.params.get('ordine'):'saga';
+  }
+  render();
+  const names={path:'La tua rotta',episodes:'Guida episodi',map:'Mappa',recover:'Live action',filler:'Filler',stats:'Progressi',characters:'Personaggi',journal:'Diario',achievements:'Ricompense',settings:'Impostazioni',more:'Altre sezioni'};
+  document.title=(names[tab]||'Rotta Canonica')+' — Rotta Canonica';
+  if(route.detail){modalRoute={kind:'episode',n:route.detail};episodeDetail(route.detail)}
+  else if(route.character){
+   const idx=CHARACTERS.findIndex(c=>c.id===route.character);
+   if(idx>=0&&!characterBlocked(CHARACTERS[idx])){modalRoute={kind:'character',id:route.character};characterDetail(idx)}
+   else if(idx>=0)toast('Manifesto ancora sigillato. Avanza sulla Rotta Maggiore o usa «Mostra comunque».');
+  }
+  const scroll=Number(state?.rottaScroll);
+  if(Number.isFinite(scroll)&&scroll>0)requestAnimationFrame(()=>window.scrollTo({top:scroll,behavior:'instant'}));
+  else if(tab==='path'&&openArc!==null&&!opts.keepScroll)requestAnimationFrame(()=>document.getElementById('arc-'+openArc)?.scrollIntoView({behavior:'instant',block:'center'}));
+  else if(tab==='map'&&selectedMapFirst!==null&&!opts.keepScroll)requestAnimationFrame(()=>document.getElementById('atlas-panel')?.scrollIntoView({behavior:'instant',block:'nearest'}));
+  else if(!route.detail&&!route.character&&!opts.keepScroll)window.scrollTo({top:0,behavior:'instant'});
+ }finally{applyingRoute=false;lastRouteHash=location.hash}
+}
+function initRouting(){
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ const hasHash=!!location.hash&&location.hash!=='#';
+ if(!hasHash){try{history.replaceState({rottaScroll:0},'','#/rotta')}catch{}}
+ else if(parseRoute(location.hash).detail||parseRoute(location.hash).character){
+  try{history.replaceState({...history.state,rottaCold:true,rottaModal:true},'',location.hash)}catch{}
+ }
+ applyRoute(parseRoute(location.hash),history.state||{});
+ window.addEventListener('popstate',e=>{
+  if(location.hash===lastRouteHash&&!document.querySelector('.modal-layer'))return;
+  applyRoute(parseRoute(location.hash),e.state||{});
+ });
+ window.addEventListener('hashchange',()=>{
+  if(location.hash==='#app'){replaceRoute(lastRouteHash||'#/rotta');document.getElementById('app')?.focus({preventScroll:true});return}
+  if(location.hash===lastRouteHash)return;
+  applyRoute(parseRoute(location.hash),history.state||{});
+ });
+ window.addEventListener('scroll',()=>{
+  clearTimeout(routeScrollTimer);
+  routeScrollTimer=setTimeout(saveRouteScroll,250);
+ },{passive:true});
+}
+/* Offline onesto: peso e limite dichiarati, preparazione in sottofondo. */
+const OFFLINE_INFO={coreMB:'circa 0,9 MB',fullMB:'circa 10,4 MB',imageLimit:140};
+function offlineSaveData(){try{const c=navigator.connection;return !!(c&&(c.saveData||/2g/.test(c.effectiveType||'')))}catch{return false}}
+function offlinePanelMarkup(){
+ return `<section class="paper-panel offline-panel"><h3>${art('download')} Uso senza connessione</h3>
+ <p>All’installazione prepariamo subito l’essenziale (${OFFLINE_INFO.coreMB}: app, indice episodi e nuove uscite). Con una connessione normale prepariamo poi in sottofondo sinossi e illustrazioni principali, fino a <b>${OFFLINE_INFO.imageLimit} immagini</b>, per un totale di <b>${OFFLINE_INFO.fullMB}</b> sul dispositivo. Così, dopo la prima apertura online, la guida resta completa anche offline.</p>
+ <p class="smallprint">${offlineSaveData()?'Sul tuo dispositivo è attivo il risparmio dati (o una connessione lenta): non scarichiamo nulla in sottofondo. Puoi preparare tutto ora con il pulsante qui sotto.':'Se attivi il risparmio dati, la preparazione in sottofondo si ferma: restano l’essenziale e ciò che hai già aperto.'} Se un’illustrazione non è ancora stata preparata, offline vedrai un segnaposto chiaro invece di uno spazio vuoto.</p>
+ <p class="smallprint" id="offline-status" role="status">Controllo cosa è già pronto sul dispositivo…</p>
+ <div class="row-buttons"><button class="button small primary" data-action="offline-prepare">Prepara ora per l’offline</button></div></section>`;
+}
+async function refreshOfflineStatus(){
+ const el=document.getElementById('offline-status');if(!el)return;
+ try{
+  const keys=await caches.keys();
+  let images=0,details=false;
+  for(const key of keys){
+   const cache=await caches.open(key);
+   const reqs=await cache.keys();
+   images+=reqs.filter(r=>/\.(webp|png|svg)$/i.test(new URL(r.url).pathname)).length;
+   if(reqs.some(r=>new URL(r.url).pathname==='/data/episodes-details.json'))details=true;
+  }
+  let usage='';
+  if(navigator.storage?.estimate){const est=await navigator.storage.estimate();if(est.usage)usage=' Spazio usato dall’app: circa '+(est.usage/1048576).toFixed(1).replace('.',',')+' MB.'}
+  el.textContent=`Pronti sul dispositivo: ${Math.min(images,OFFLINE_INFO.imageLimit)} illustrazioni su ${OFFLINE_INFO.imageLimit}${details?', sinossi complete':', sinossi non ancora preparate'}.${usage}`;
+ }catch{el.textContent='Non riesco a controllare la preparazione offline su questo dispositivo.'}
+}
+function requestOfflinePrepare(manual=false){
+ if(!manual&&offlineSaveData())return;
+ if(!('serviceWorker' in navigator))return;
+ navigator.serviceWorker.ready.then(reg=>{
+  const target=reg.active||navigator.serviceWorker.controller;
+  target?.postMessage({type:'ROTTA_PREPARE_OFFLINE',manual:!!manual});
+ }).catch(()=>{});
+}
+function updateOfflineBanner(){
+ const banner=document.getElementById('offline-banner');
+ if(banner)banner.hidden=navigator.onLine;
+}

@@ -1,0 +1,11 @@
+/* Pacchetto F: banner offline/aggiornamento e pannello offline.
+   Caricato per ultimo nel bundle. Pulsanti >=44px, chiaro e scuro. */
+.offline-banner,.update-banner{position:sticky;top:0;z-index:1200;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;font-size:15px;line-height:1.45;background:#fff3d6;color:#1f3340;border-bottom:2px solid #7a5510}
+.offline-banner[hidden],.update-banner[hidden]{display:none!important}
+.update-banner{background:#e8f4ff;border-bottom-color:#0b3a4f}
+.update-banner-actions{display:flex;flex-wrap:wrap;gap:8px}
+.update-banner .button{min-height:48px}
+.offline-panel .row-buttons .button{min-height:48px}
+html[data-color-scheme="dark"] .offline-banner{background:#3a2f10;color:#f3eadb;border-bottom-color:#e9bc66}
+html[data-color-scheme="dark"] .update-banner{background:#102f42;color:#f3eadb;border-bottom-color:#8fd3ea}
+@media (max-width:480px){.update-banner-actions{width:100%}.update-banner-actions .button{flex:1 1 40%}}
