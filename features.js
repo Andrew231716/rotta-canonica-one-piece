@@ -142,9 +142,8 @@ function episodeView(){let items=availableEpisodeNumbers(),query=episodeQuery.to
  if(episodeFilter==='favorites')items=items.filter(n=>extra.favorites.includes(n));
  if(episodeSaga!=='all'){const g=SAGA_GROUPS.find(g=>g.name===episodeSaga);if(g)items=items.filter(n=>n>=g.first&&(n<=g.last||(g.name==='Saga finale'&&n>BASE_MAX)))}
  if(query)items=items.filter(n=>{const ep=epInfo(n);return /^\d+$/.test(query)?n===Number(query):String(n).includes(query)||ep.arc.toLowerCase().includes(query)||ep.saga.toLowerCase().includes(query)||ep.title.toLowerCase().includes(query)||String(ep.chapter||'').toLowerCase().includes(query)});
- const count=items.length,shown=items.slice(0,episodePage*PAGE_SIZE),cov=catalogCoverage(),next=getNext();
+ const count=items.length,shown=items.slice(0,episodePage*PAGE_SIZE),next=getNext();
  return `${watchSessionPanel()}<div class="section-shell">${sectionHeader('Guida agli episodi','Cerca per numero o arco. I titoli e i capitoli compaiono solo quando sono stati verificati nel catalogo.')}
- <div class="notice-catalog">${art('compass','notice-icon')}<div><b>${cov.titles?`Titoli con fonte: ${cov.titles}/${cov.total}`:'Titoli non ancora nel catalogo'}</b><div class="catalog-coverage" aria-label="Copertura metadati degli episodi"><span>Titoli ${cov.titles}/${cov.total}</span><span>Capitoli ${cov.chapters}/${cov.total}</span><span>Sinossi ${cov.summaries}/${cov.total}</span></div><span>${cov.titles?'Puoi importare altri metadati verificati dalle Impostazioni.':'Per ora vedi numero e arco: puoi comunque segnare i visti e aggiungere note.'}</span></div></div>
  <div class="episode-jump"><label for="jump-episode">Vai all’episodio</label><input id="jump-episode" type="number" min="1" max="${MAX}" placeholder="es. 92" inputmode="numeric"><button class="button small primary" data-action="jump-episode">Apri</button><button class="button small secondary" data-action="filter-unwatched">Solo da vedere</button></div>
  <div class="episode-filters"><label class="search-box">${icon('search')}<input id="episode-search" type="search" autocomplete="off" placeholder="Numero, titolo o arco…" value="${cleanText(episodeQuery)}"></label>
  <label>Tipo<select id="episode-filter"><option value="canon" ${episodeFilter==='canon'?'selected':''}>Percorso senza filler</option><option value="all" ${episodeFilter==='all'?'selected':''}>Tutti</option><option value="filler" ${episodeFilter==='filler'?'selected':''}>Filler</option><option value="mixed" ${episodeFilter==='mixed'?'selected':''}>Misti</option><option value="unverified" ${episodeFilter==='unverified'?'selected':''}>Uscite da verificare</option><option value="unwatched" ${episodeFilter==='unwatched'?'selected':''}>Da vedere</option><option value="watched" ${episodeFilter==='watched'?'selected':''}>Già visti</option><option value="favorites" ${episodeFilter==='favorites'?'selected':''}>Preferiti</option></select></label>
@@ -530,7 +529,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  <section class="paper-panel"><h3>${art('map')} Promemoria visione</h3><p>Il promemoria compare <b>quando apri l’app</b>, se non guardi episodi da alcuni giorni.</p><label class="setting-select">Ricordamelo dopo<select id="reminder-days">${[0,1,2,3,5,7,14,30].map(d=>`<option value="${d}" ${extra.reminderDays===d?'selected':''}>${d===0?'Disattivato':`${d} giorni`}</option>`).join('')}</select></label><button class="button small secondary" data-action="notification-test">Prova notifica</button><p class="smallprint">Locale, senza email.</p></section>
  ${typeof cloudPanel==='function'?cloudPanel():''}
  <section class="paper-panel"><h3>${art('chest')} Backup</h3><p>Esporta o importa i progressi in qualsiasi momento, anche senza account.</p><div class="row-buttons"><button class="button small primary" data-action="export">Esporta backup</button><button class="button small secondary" data-action="import">Importa backup</button><button class="button small secondary" data-action="share-backup">Condividi</button><button class="button small danger" data-action="reset">Azzera</button></div></section>
- <section class="paper-panel"><h3>${art('episode')} Archivio episodi</h3><p>Archivio verificato 1–1155; nuove uscite consultabili fino all’episodio ${MAX}. I titoli, le sinossi e le pagine manga riportano la fonte direttamente nella scheda.</p><button class="button small secondary" data-action="catalog-import">Importa metadati (JSON)</button><p class="smallprint">Le puntate 1156 e successive restano fuori dal percorso canonico finché la classificazione non viene documentata.</p></section>
+ <section class="paper-panel"><h3>${art('episode')} Archivio episodi</h3>${(()=>{const cov=catalogCoverage();return `<p class="smallprint">Catalogo: titoli verificati ${cov.titles} su ${cov.total}, capitoli manga ${cov.chapters} su ${cov.total}, sinossi ${cov.summaries} su ${cov.total}. I dati mancanti restano segnalati nelle schede.</p>`})()}<p>Archivio verificato 1–1155; nuove uscite consultabili fino all’episodio ${MAX}. I titoli, le sinossi e le pagine manga riportano la fonte direttamente nella scheda.</p><button class="button small secondary" data-action="catalog-import">Importa metadati (JSON)</button><p class="smallprint">Le puntate 1156 e successive restano fuori dal percorso canonico finché la classificazione non viene documentata.</p></section>
  <section class="paper-panel pwa-install-panel"><h3>${art('map')} Installa su iPhone</h3><ol class="ios-install-steps"><li>Apri Rotta Canonica in <b>Safari</b>, non nel browser interno di un social.</li><li>Tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b> e apri l’app dalla nuova icona.</li></ol><p>Per l’uso offline, apri una volta l’app con la connessione attiva e attendi il caricamento del catalogo. Il feed delle nuove puntate viene aggiornato quando torni online.</p><p class="smallprint">L’accesso email non trasferisce progressi o preferiti tra dispositivi. Per farlo manualmente usa Esporta/Importa backup.</p></section>
  <section class="paper-panel"><h3>${art('compass')} Fonti e attribuzioni</h3><p>I titoli e le sinossi italiane sono tratti dalle schede della community di One Piece Wiki Italia; le corrispondenze capitolo/pagina sono tratte da Template:WC. Le attribuzioni e le revisioni sono conservate nei metadati delle singole schede.</p><p>I contenuti della community Fandom sono disponibili con licenza <b>CC BY-SA 3.0</b>, salvo diversa indicazione. I titoli Jikan/MyAnimeList sono usati solo come fallback quando manca una scheda italiana.</p><div class="attribution-links"><a href="https://onepiece.fandom.com/it/wiki/Episodi_e_film" target="_blank" rel="noopener noreferrer">One Piece Wiki Italia</a><a href="https://onepiece.fandom.com/wiki/Template:WC" target="_blank" rel="noopener noreferrer">Template:WC</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Licenza CC BY-SA 3.0</a></div><p class="smallprint">Rotta Canonica è un progetto fan non ufficiale e non è affiliato a Eiichirō Oda, Shueisha, Toei Animation o Fandom.</p></section></div></div>`}
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
@@ -538,6 +537,72 @@ function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div cla
 function moreStats(){return `<div class="paper-panel extras-quick"><div><h3>Il viaggio continua</h3><p>${extra.favorites.length} episodi preferiti · ${notesSummary().length} note · ${ACHIEVEMENTS.filter(a=>a.test()).length} ricompense.</p></div><div class="row-buttons"><button class="button small secondary" data-tab="journal">Diario</button><button class="button small secondary" data-tab="achievements">Ricompense</button><button class="button small secondary" data-tab="settings">Impostazioni</button></div></div>`}
 async function loadCatalog(){try{const r=await fetch('/data/episodes.json',{cache:'no-cache'});if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={source:e.source||null,titleSource:e.titleSource||null,summarySource:e.summarySource||null,chapterSource:e.chapterSource||null,editorialSource:e.editorialSource||null,verifiedAt:e.verifiedAt||null,title:typeof e.title==='string'&&e.title.trim()?e.title:null,titleLanguage:e.titleLanguage||null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterDetails:Array.isArray(e.chapterDetails)?e.chapterDetails:[],chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,summary:typeof e.summary==='string'?e.summary:null,summaryStatus:e.summaryStatus||null,summaryLanguage:e.summaryLanguage||null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
 function trackWatched(n,nowWatched){extra.watchEdits[n]={value:!!nowWatched,at:Date.now()};if(nowWatched)extra.watchedAt[n]=new Date().toISOString();else delete extra.watchedAt[n]}
+/* Pacchetto A: rete di sicurezza progressi. Nessun dato viene eliminato:
+   Annulla ripristina visti, date di visione ed edit di sincronizzazione
+   (con timestamp nuovo, così anche il cloud riceve il ripristino). */
+let pendingBulkRun=null;
+function snapshotWatched(numbers){
+ return numbers.map(n=>({n,was:watched.has(n),at:Object.hasOwn(extra.watchedAt,n)?extra.watchedAt[n]:null}));
+}
+function restoreWatchedSnapshot(snapshot){
+ const now=Date.now();
+ for(const {n,was,at} of snapshot){
+  if(was)watched.add(n);else watched.delete(n);
+  if(at)extra.watchedAt[n]=at;else delete extra.watchedAt[n];
+  extra.watchEdits[n]={value:was,at:now};
+ }
+ saveAll();if(typeof closeModal==='function')closeModal(false);render();toast('Fatto: progressi ripristinati come prima');
+}
+function toastWithUndo(message,snapshot){
+ const t=document.getElementById('toast');if(!t){toast(message);return}
+ t.replaceChildren();
+ const text=document.createElement('span');text.textContent=message;
+ const btn=document.createElement('button');btn.type='button';btn.className='toast-undo';btn.textContent='Annulla';
+ btn.addEventListener('click',()=>{t.classList.remove('visible');restoreWatchedSnapshot(snapshot)});
+ t.append(text,btn);t.classList.add('visible');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),9000);
+}
+function changedByBulk(numbers,asWatched){
+ return numbers.filter(n=>Number.isInteger(n)&&!filler.has(n)&&episodeStatus(n)!=='unverified'&&watched.has(n)!==asWatched);
+}
+function applyBulkWithUndo(numbers,asWatched,message){
+ const changed=changedByBulk(numbers,asWatched);
+ if(!changed.length){toast(asWatched?'Già tutti segnati come visti':'Già tutti da vedere');return 0}
+ const snapshot=snapshotWatched(changed);
+ applyWatchedBulk(changed,asWatched);
+ render();
+ toastWithUndo(message(changed.length),snapshot);
+ return changed.length;
+}
+function confirmBulk(numbers,asWatched,what){
+ const changed=changedByBulk(numbers,asWatched);
+ if(!changed.length){toast(asWatched?'Già tutti segnati come visti':'Già tutti da vedere');return}
+ pendingBulkRun=()=>applyBulkWithUndo(numbers,asWatched,
+  count=>asWatched?`${count} episodi segnati come visti`:`${count} episodi rimessi da vedere`);
+ modal(`<h3>${what}</h3><p><b>${changed.length}</b> ${changed.length===1?'episodio cambierà':'episodi cambieranno'}: ${asWatched?'verranno segnati come visti':'verranno rimessi da vedere'}. Gli altri episodi e tutti i tuoi dati restano come sono. Subito dopo potrai toccare <b>Annulla</b> per tornare indietro.</p><div class="modal-buttons"><button class="button secondary" data-action="bulk-cancel">Non fare nulla</button><button class="button primary" data-action="bulk-confirm">${asWatched?'Segna visti':'Rimetti da vedere'}</button></div>`);
+}
+function arcAllAction(i){
+ const a=arcData[i];if(!a)return;
+ const ns=Array.from({length:a[2]-a[1]+1},(_,k)=>a[1]+k).filter(n=>!filler.has(n));
+ const allDone=ns.length&&ns.every(n=>watched.has(n));
+ confirmBulk(ns,!allDone,allDone?`Rimettere da vedere l’arco?`:`Segnare visto tutto l’arco?`);
+}
+function recoverAction(rangeLabel){
+ const ns=range(rangeLabel).filter(n=>!filler.has(n));
+ const allDone=ns.length&&ns.every(n=>watched.has(n));
+ confirmBulk(ns,!allDone,allDone?'Rimettere da vedere questi episodi?':'Segnare recuperati questi episodi?');
+}
+function toggleEpisodeWithUndo(n){
+ if(filler.has(n))return;
+ const before=unlockedAchievementIds();
+ const snapshot=snapshotWatched([n]);
+ const nowWatched=!watched.has(n);
+ if(nowWatched)watched.add(n);else watched.delete(n);
+ trackWatched(n,nowWatched);saveAll();render();
+ celebrateNewAchievements(before);
+ toastWithUndo(nowWatched?`Episodio ${n} segnato come visto`:`Episodio ${n} rimesso da vedere`,snapshot);
+}
+
 function playAchievement(){const k=ACHIEVEMENTS.filter(a=>a.test()).length;return k}
 function unlockedAchievementIds(){return ACHIEVEMENTS.filter(a=>a.test()).map(a=>a.id)}
 function seedSeenAchievements(){
@@ -599,6 +664,7 @@ function watchSessionPanel(){
      :`<button type="button" class="button secondary small" data-action="session-watch" data-ep="${next}">Segna visto</button>
         <button type="button" class="button primary small" data-action="session-watch-continue" data-ep="${next}">${art('route','button-art')} Segna visto e continua</button>`}
   </div>
+  ${legalWatchMarkup(next)}
  </section>`;
 }
 function markableEpisodeNumbers(from,to){
@@ -657,7 +723,7 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'search-map':{const first=Number(t.dataset.first);if(blocked(first))return true;selectedMapFirst=first;closeModal(false);setTab('map');const stop=document.querySelector('.gl-island[data-first="'+first+'"],.map-stop[data-first="'+first+'"]');stop?.focus({preventScroll:true});stop?.scrollIntoView({block:'center',behavior:motionScrollBehavior()});document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});return true}
  case 'go-next':openEpisode(getNext()||start);return true;
  case 'detail':if(Number.isInteger(n)&&n>=1&&(n<=BASE_MAX||!!releaseByNumber(n)))episodeDetail(n);return true;
- case 'detail-watch':if(allCanon.includes(n)){const before=unlockedAchievementIds();watched.has(n)?(watched.delete(n),trackWatched(n,false)):(watched.add(n),trackWatched(n,true));saveAll();refreshEpisodeDetail(n);celebrateNewAchievements(before);toast('Episodio aggiornato')}return true;
+ case 'detail-watch':if(allCanon.includes(n)){const before=unlockedAchievementIds();const snapshot=snapshotWatched([n]);const nowWatched=!watched.has(n);nowWatched?(watched.add(n),trackWatched(n,true)):(watched.delete(n),trackWatched(n,false));saveAll();refreshEpisodeDetail(n);celebrateNewAchievements(before);toastWithUndo(nowWatched?`Episodio ${n} segnato come visto`:`Episodio ${n} rimesso da vedere`,snapshot)}return true;
  case 'session-watch':{const r=markEpisodeSeen(n);if(!r.ok){toast(r.reason==='filler'?'I filler non entrano nella sessione':'Episodio non disponibile');return true}render();toast(r.changed?'Segnato come visto':'Già segnato come visto');return true}
  case 'session-continue':
  case 'session-watch-continue':
@@ -709,34 +775,30 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
   const ns=readBulkRange();
   if(!ns){toast('Inserisci un intervallo valido (Da / A)');return true}
   if(!ns.length){toast('Nessun episodio del percorso in questo intervallo');return true}
-  const changed=applyWatchedBulk(ns,action==='bulk-mark-watched');
-  render();
-  toast(action==='bulk-mark-watched'
-   ?`${changed} episodi segnati come visti (${ns[0]}–${ns[ns.length-1]})`
-   :`${changed} episodi rimessi da vedere (${ns[0]}–${ns[ns.length-1]})`);
+  confirmBulk(ns,action==='bulk-mark-watched',action==='bulk-mark-watched'?'Segnare visti questi episodi?':'Rimettere da vedere questi episodi?');
   return true;
  }
  case 'bulk-selected-watched':
  case 'bulk-selected-unwatched':{
   const ns=[...episodeSelected].sort((a,b)=>a-b);
   if(!ns.length){toast('Seleziona almeno un episodio');return true}
-  const changed=applyWatchedBulk(ns,action==='bulk-selected-watched');
+  const asWatched=action==='bulk-selected-watched';
   episodeSelected.clear();
   episodeSelectMode=false;
   render();
-  toast(action==='bulk-selected-watched'?`${changed} episodi segnati come visti`:`${changed} episodi rimessi da vedere`);
+  confirmBulk(ns,asWatched,asWatched?'Segnare visti gli episodi selezionati?':'Rimettere da vedere gli episodi selezionati?');
   return true;
  }
  case 'bulk-mark-until':{
   if(!Number.isInteger(n)||n<1||n>MAX){toast('Episodio non valido');return true}
   const ns=markableEpisodeNumbers(1,n);
   if(!ns.length){toast('Nessun episodio del percorso fino a qui');return true}
-  const changed=applyWatchedBulk(ns,true);
   if(typeof closeModal==='function')closeModal(false);
-  render();
-  toast(`${changed} episodi segnati come visti fino all’ep. ${n}`);
+  confirmBulk(ns,true,`Segnare visti tutti fino all’episodio ${n}?`);
   return true;
  }
+ case 'bulk-confirm':{const run=pendingBulkRun;pendingBulkRun=null;closeModal(false);if(run)run();return true;}
+ case 'bulk-cancel':pendingBulkRun=null;closeModal();return true;
  case 'jump-current':{const n=getNext();if(!n){toast('Hai completato la rotta');return true}openEpisode(n);return true}
  case 'hide-completed':extra.hideCompleted=!extra.hideCompleted;extra.settingsUpdatedAt=Date.now();saveExtra();render();toast(extra.hideCompleted?'Saghe completate nascoste':'Tutte le saghe visibili');return true;
  case 'spoiler-toggle':extra.spoiler=!extra.spoiler;extra.settingsUpdatedAt=Date.now();saveExtra();render();return true;
