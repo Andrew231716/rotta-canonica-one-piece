@@ -1,0 +1,148 @@
+/* Correzione completa colore testo (screenshot Andrea 18 dic 2026 sera).
+   Causa radice: in tema Scuro le variabili testo diventavano chiare, ma molte
+   schede restavano crema (testo bianco su crema) e altre diventavano blu scuro
+   con testo marrone ereditato dal tema chiaro; in piu' le regole vecchie con
+   !important vincevano per specificita'. Sistema unico, caricato per ultimo:
+   - schede pergamena: fondo crema e testo scuro in ENTRAMBI i temi;
+   - superfici blu notte: fondo scuro e testo pergamena in entrambi i temi;
+   - pulsanti, chip, campi, menu: colori propri verificati.
+   Audit renderizzato riutilizzabile: scripts/audit-contrast.mjs
+   (12 sezioni + scheda episodio + dossier personaggio + menu Tutte,
+   Chiaro e Scuro, 390px, soglia 4.5 / 3 per i testi grandi). */
+
+/* ===== entrambi i temi: controlli e accenti ===== */
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(.button.primary,.open-arc,.mini-detail,.show-more){
+  background:linear-gradient(180deg,#b5341f,#9c2a18)!important;color:#fff8e3!important}
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) .button.danger{
+  background:#fbe3dc!important;color:#8f1d12!important;border-color:#d99a8a!important}
+html[data-color-scheme] body :is(.shell,.modal-layer) :is(.button.secondary,.pill-button,.spoiler-reveal,.wanted-reveal,.favorite-chips button,.g3-option){
+  background:#0b3a4f!important;color:#fff8e3!important;border-color:#2c5a70!important}
+html[data-color-scheme] body .ep-list-num{background:linear-gradient(160deg,#a83c20,#8c2f16)!important;color:#fff7d6!important}
+html[data-color-scheme] body .gl-island-pin{background:#1e6b45!important;color:#fff8e8!important}
+html[data-color-scheme] body .arc-number{background:linear-gradient(180deg,#f7d774,#e9bc66)!important;color:#4a3205!important}
+html[data-color-scheme] body .filler-n{background:#e9bc66!important;color:#2a1c05!important}
+html[data-color-scheme] body .crew-technique-art-label{background:#0b3a4f!important;color:#ffffff!important}
+html[data-color-scheme] body .skip-link{background:#0b3a4f!important;color:#ffffff!important}
+html[data-color-scheme] body .mobile-nav button.active{background:linear-gradient(180deg,#e9bc66,#d9a94f)!important;color:#2a1c05!important}
+html[data-color-scheme] body .mobile-nav button.active>span{color:#2a1c05!important}
+html[data-color-scheme] body :is(.bottom-note,.help-footer,.result-hint,.character-source-note){
+  background:#0b3a4f!important;color:#eaf4f7!important;border-radius:12px}
+html[data-color-scheme] body :is(.bottom-note,.help-footer,.result-hint,.character-source-note) a,
+html[data-color-scheme] body .result-hint .inline-link{color:#ffd98a!important;background:transparent!important}
+html[data-color-scheme] body .ring-label,html[data-color-scheme] body .ring-label small{color:#0b3a4f!important}
+html[data-color-scheme] body :is(input,textarea)::placeholder{opacity:1!important}
+
+/* ===== superfici pergamena: crema + testo scuro, entrambi i temi ===== */
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(
+  .paper-panel,.captains-deck,.tool-tile,.ep-list-item,.achievement-card,.arc-card,
+  .recover-card,.modal,.wanted-dossier,.wanted-poster,.wanted-toolbar,.wanted-stats,
+  .character-toolbar,.character-section,.more-menu,.all-menu-sheet,.all-menu-item,
+  .journal-entry,.stat-panel,.callout,.tipbox,.empty,.scheme-box,.legal-watch,
+  .g2-saga,.g2-arc-row,.g2-stats,.g3-quiz-card,.g3-records,.new-episode-item,
+  .map-stop,.gl-atlas-panel,.appearance-lab,.ios-install-steps,.detail-card,
+  .character-card,.section-header,.switch-holder,.episode-filters,.episode-jump,
+  .crew-techniques,.crew-technique-card,.offline-panel,.push-notify-panel,
+  .pwa-install-panel,.g3-reminder,.character-spoiler,.episode-bulk,.reward-celebration,
+  .gl-empty,.detail-source,.search-box,.journal-columns,.character-utility,.arc-top,.arc-footer,.arc-detail,.g2-next-box,.g2-stat-row,.g2-saga-body,.g2-metric,.setting-item,.spoiler-setting,.stat-legend,.g3-feedback,.g3-record-row,.journal-metrics,.achievement-head,.gl-atlas-footnote,.detail-facts,.wanted-bounty-note){
+  background:linear-gradient(160deg,#fff9e8,#f7ead0)!important;color:#2b2118!important;
+  border-color:#c9a86a!important}
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(
+  .paper-panel,.captains-deck,.tool-tile,.ep-list-item,.achievement-card,.arc-card,
+  .recover-card,.modal,.wanted-dossier,.wanted-poster,.wanted-toolbar,.wanted-stats,
+  .character-toolbar,.character-section,.more-menu,.all-menu-sheet,.all-menu-item,
+  .journal-entry,.stat-panel,.callout,.tipbox,.empty,.scheme-box,.legal-watch,
+  .g2-saga,.g2-arc-row,.g2-stats,.g3-quiz-card,.g3-records,.new-episode-item,
+  .map-stop,.gl-atlas-panel,.appearance-lab,.ios-install-steps,.detail-card,
+  .character-card,.section-header,.switch-holder,.episode-filters,.episode-jump,
+  .crew-techniques,.crew-technique-card,.offline-panel,.push-notify-panel,
+  .pwa-install-panel,.g3-reminder,.character-spoiler,.episode-bulk,.reward-celebration,
+  .gl-empty,.detail-source,.journal-columns,.character-utility,.arc-top,.arc-footer,.arc-detail,.g2-next-box,.g2-stat-row,.g2-saga-body,.g2-metric,.setting-item,.spoiler-setting,.stat-legend,.g3-feedback,.g3-record-row,.journal-metrics,.achievement-head,.gl-atlas-footnote,.detail-facts,.wanted-bounty-note)
+  :not(button,input,select,textarea,.ep-tag,.status-chip,.arc-number,.tiny-tag,.filler-n,.gl-island-pin,.crew-technique-art-label,.ep-list-num,.continue-ep-badge,.g2-next-badge,.g2-saga-badge,.wanted-stamp,.detail-role,.ring-label,.switch,.gl-atlas-panel-stamp,.gl-atlas-status){
+  color:#2b2118!important;text-shadow:none!important}
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(
+  .paper-panel,.modal,.all-menu-sheet,.legal-watch,.g3-quiz-card,.g2-stats,.wanted-dossier) a{
+  color:#0d546e!important}
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(
+  .deck-label span,.eyebrow,.gl-atlas-kicker,.g2-kicker,.g3-kicker,.small-ribbon,
+  .appearance-kicker,.callout-start-kicker,.arc-kicker){color:#8a5a08!important}
+html[data-color-scheme] body :is(input,select,textarea){
+  background:#fffaf0!important;color:#1f3340!important;border-color:#b99c66!important}
+html[data-color-scheme] body :is(input,textarea)::placeholder{color:#52666f!important}
+html[data-color-scheme] body .search-box input{background:transparent!important;color:#1f3340!important}
+html[data-color-scheme] body .search-box input::placeholder{color:#52666f!important}
+html[data-color-scheme] body .ep-tag{background:#cdeeda!important;color:#14532d!important}
+html[data-color-scheme] body :is(.ep-tag.filler,.ep-tag.mixed){background:#e3ddf2!important;color:#3a2d5c!important}
+html[data-color-scheme] body .status-chip{background:#e7f4ec!important;color:#14532d!important}
+html[data-color-scheme] body .tiny-tag{background:#0b3a4f!important;color:#fff8e3!important}
+html[data-color-scheme] body :is(.gl-atlas-panel-stamp,.gl-atlas-status){
+  background:#0b3a4f!important;color:#fff8e3!important}
+
+/* ===== superfici blu notte: scuro + testo pergamena, entrambi i temi ===== */
+html[data-color-scheme] body :is(.shell,.modal-layer) :is(
+  .section-shell,.metric,.filler-card,.continue-card,.watch-session,.gl-atlas-shell,.sidebar){
+  background:linear-gradient(150deg,#163a50,#102f42)!important;color:#f3eadb!important;
+  border-color:#2c5a70!important}
+/* le schede pergamena dentro una superficie blu restano pergamena (ordine dopo) */
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(
+  .section-shell,.gl-atlas-shell) :is(
+  .paper-panel,.captains-deck,.tool-tile,.ep-list-item,.achievement-card,.arc-card,
+  .recover-card,.wanted-poster,.wanted-toolbar,.wanted-stats,.character-toolbar,
+  .journal-entry,.stat-panel,.callout,.tipbox,.empty,.legal-watch,.g2-saga,.g2-arc-row,
+  .g2-stats,.g3-quiz-card,.new-episode-item,.map-stop,.gl-atlas-panel,.section-header,
+  .switch-holder,.episode-filters,.episode-jump,.crew-techniques,.crew-technique-card,
+  .detail-source,.search-box,.journal-columns,.arc-top,.arc-footer,.arc-detail,.g2-next-box,.g2-stat-row,.g2-saga-body,.g2-metric,.setting-item,.spoiler-setting,.stat-legend,.g3-feedback,.g3-record-row,.journal-metrics,.achievement-head,.gl-atlas-footnote,.detail-facts,.wanted-bounty-note){
+  background:linear-gradient(160deg,#fff9e8,#f7ead0)!important;color:#2b2118!important}
+html[data-color-scheme] body :is(.shell,.modal-layer,.all-menu-layer) :is(
+  .section-shell,.gl-atlas-shell) :is(
+  .paper-panel,.captains-deck,.tool-tile,.ep-list-item,.achievement-card,.arc-card,
+  .recover-card,.wanted-poster,.wanted-toolbar,.wanted-stats,.character-toolbar,
+  .journal-entry,.stat-panel,.callout,.tipbox,.empty,.legal-watch,.g2-saga,.g2-arc-row,
+  .g2-stats,.g3-quiz-card,.new-episode-item,.map-stop,.gl-atlas-panel,.section-header,
+  .switch-holder,.episode-filters,.episode-jump,.crew-techniques,.crew-technique-card,
+  .detail-source,.journal-columns,.arc-top,.arc-footer,.arc-detail,.g2-next-box,.g2-stat-row,.g2-saga-body,.g2-metric,.setting-item,.spoiler-setting,.stat-legend,.g3-feedback,.g3-record-row,.journal-metrics,.achievement-head,.gl-atlas-footnote,.detail-facts,.wanted-bounty-note)
+  :not(button,input,select,textarea,.ep-tag,.status-chip,.arc-number,.tiny-tag,.filler-n,.gl-island-pin,.crew-technique-art-label,.ep-list-num,.continue-ep-badge,.g2-next-badge,.g2-saga-badge,.wanted-stamp,.detail-role,.ring-label,.switch,.gl-atlas-panel-stamp,.gl-atlas-status){
+  color:#2b2118!important;text-shadow:none!important}
+/* accenti su blu notte */
+html[data-color-scheme] body :is(.metric-head,.watch-session-kicker){color:#ffb59d!important}
+html[data-color-scheme] body .gl-brand-kicker{color:#a82c1c!important}
+html[data-color-scheme="dark"] body .hero em,html[data-color-scheme="dark"] body .gl-hero em{
+  color:#ffb59d!important}
+html[data-color-scheme] body .journal-date{color:#c7d8df!important}
+html[data-color-scheme="light"] body .journal-date{color:#4a3a28!important}
+html[data-color-scheme] body .ep{background:#0a2739!important;color:#f3eadb!important}
+html[data-color-scheme] body .ep.watched{background:#1d6b52!important;color:#eafff3!important}
+html[data-color-scheme] body .ep.filler{background:#3a3348!important;color:#d8d2e8!important}
+html[data-color-scheme="dark"] body .mobile-nav button{color:#c7d8df!important}
+html[data-color-scheme="dark"] body .mobile-nav button.active,
+html[data-color-scheme="dark"] body .mobile-nav button.active>span{color:#2a1c05!important}
+
+/* testo chiaro solo sulle superfici blu vere (niente regola discendente generica:
+   nelle annidazioni pergamena/blu creava conflitti) */
+html[data-color-scheme] body :is(.filler-card,.metric,.continue-card,.watch-session)
+  :is(h2,h3,p,small,span,b,strong,li,label,div):not(.legal-watch):not(.legal-watch *):not(.ep-tag):not(.status-chip):not(.arc-number):not(.tiny-tag):not(.filler-n):not(.continue-ep-badge){
+  color:#f3eadb!important;text-shadow:none!important}
+html[data-color-scheme] body :is(.mobile-brand,.brand){
+  background:linear-gradient(160deg,#fff9e8,#f7ead0)!important;color:#2b2118!important}
+html[data-color-scheme] body :is(.mobile-brand,.brand) :not(button){color:#2b2118!important}
+html[data-color-scheme] body .gl-brand-kicker{color:#a82c1c!important}
+html[data-color-scheme] body .legal-watch-links a{background:#0b3a4f!important;color:#fff8e3!important}
+html[data-color-scheme] body :is(.g2-saga-badge,.g2-next-badge){
+  background:#e9bc66!important;color:#2a1c05!important}
+html[data-color-scheme] body .wanted-bounty-note.wanted-bounty-note{
+  background:linear-gradient(160deg,#fff9e8,#f7ead0)!important;color:#2b2118!important}
+
+html[data-color-scheme] body .legal-watch-links.legal-watch-links a{
+  background:#0b3a4f!important;color:#fff8e3!important}
+html[data-color-scheme] body .character-source-note.character-source-note{
+  background:#0b3a4f!important;color:#eaf4f7!important}
+html[data-color-scheme] body .gl-atlas-stage .gl-atlas-kicker{color:#e9bc66!important}
+html[data-color-scheme] body .gl-atlas-voyage span{
+  background:#0b3a4f!important;color:#fff8e3!important;border-radius:999px;padding:2px 10px}
+html[data-color-scheme] body .shell.shell .legal-watch.legal-watch .legal-watch-links a{
+  background:#0b3a4f!important;color:#fff8e3!important}
+html[data-color-scheme] body .shell.shell .character-source-note.character-source-note{
+  background:#0b3a4f!important;color:#eaf4f7!important}
+html[data-color-scheme] body .shell.shell .gl-atlas-top .gl-atlas-kicker,
+html[data-color-scheme] body .shell.shell .gl-atlas-stage .gl-atlas-kicker{color:#e9bc66!important}
+html[data-color-scheme] body .modal-layer.modal-layer .legal-watch.legal-watch .legal-watch-links a{
+  background:#0b3a4f!important;color:#fff8e3!important}

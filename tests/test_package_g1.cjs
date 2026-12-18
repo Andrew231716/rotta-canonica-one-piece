@@ -44,6 +44,6 @@ assert.match(css, /\.all-menu-grid\{display:grid/);
 assert.ok(!features.includes('localStorage.clear'));
 assert.ok(!app.includes('localStorage.clear'));
 assert.ok(!menuBlock.includes('localStorage'), 'menu non tocca i dati');
-assert.match(sw, /rotta-canonica-v50-package-h-1/);
-assert.match(html, /38h1/);
+assert.match(sw, /rotta-canonica-v51-package-i-1/);
+assert.match(html, /38i1/);
 console.log('Pacchetto G tappa 1 OK: menu completo col pollice, Altro preservata, dati intatti');
