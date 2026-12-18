@@ -21,7 +21,7 @@ assert.match(features, /case 'g2-saga-all'[\s\S]*?confirmBulk\(ns,!allDone/);
 assert.match(features, /sagaBlocked\(g\.first\)/);
 
 // Esecuzione vera dei calcoli con dati finti
-const block = features.slice(features.indexOf('/* Pacchetto G tappa 2'), features.indexOf('function moreStats()'));
+const block = features.slice(features.indexOf('/* Pacchetto G tappa 2'), features.indexOf('/* Pacchetto G tappa 3'));
 const now = Date.parse('2026-12-18T12:00:00Z');
 const DAY = 86400000;
 const watched = new Set();
@@ -87,9 +87,9 @@ assert.ok(css.lastIndexOf('package-g2-v41.css') > css.lastIndexOf('package-g1-v4
 assert.match(css, /\.g2-saga-list\{display:grid/);
 
 // Dati intatti e bump
-const g2block = features.slice(features.indexOf('/* Pacchetto G tappa 2'), features.indexOf('function moreStats()'));
+const g2block = features.slice(features.indexOf('/* Pacchetto G tappa 2'), features.indexOf('/* Pacchetto G tappa 3'));
 assert.ok(!/localStorage|saveAll|saveExtra|watched\.(add|delete|clear)/.test(g2block), 'G2 sola lettura dei dati');
 assert.ok(!features.includes('localStorage.clear'));
-assert.match(sw, /rotta-canonica-v48-package-g2-1/);
-assert.match(html, /38g2/);
+assert.match(sw, /rotta-canonica-v49-package-g3-1/);
+assert.match(html, /38g3/);
 console.log('Pacchetto G tappa 2 OK: percorso saghe, statistiche vere, dati intatti');

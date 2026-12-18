@@ -27,6 +27,7 @@ return {noteDrafts:validDrafts(x.noteDrafts),favorites:Array.isArray(x.favorites
  customAccent:typeof x.customAccent==='string'&&/^#[0-9a-fA-F]{6}$/.test(x.customAccent)?x.customAccent:'#dc4c34',
  animationLevel:['full','soft','off'].includes(x.animationLevel)?x.animationLevel:'full',
  hideCompleted:!!x.hideCompleted,watchEdits:x.watchEdits&&typeof x.watchEdits==='object'?x.watchEdits:{},favoriteEdits:x.favoriteEdits&&typeof x.favoriteEdits==='object'?x.favoriteEdits:{},noteEdits:x.noteEdits&&typeof x.noteEdits==='object'?x.noteEdits:{},ratingEdits:x.ratingEdits&&typeof x.ratingEdits==='object'?x.ratingEdits:{},settingsUpdatedAt:Number(x.settingsUpdatedAt)||0,catalogOverride:x.catalogOverride&&typeof x.catalogOverride==='object'?x.catalogOverride:{},
+ quizRecords:sanitizeQuizRecords(x.quizRecords),
  seenAchievements:Array.isArray(x.seenAchievements)?x.seenAchievements.filter(id=>typeof id==='string'&&/^[a-z][a-z0-9-]{0,40}$/.test(id)).slice(0,80):null}
 }
 let extra=loadExtra();extra.spoiler=extra.spoilerLevel!=='full';
@@ -556,6 +557,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  <div class="setting-item"><div><b>Avviso all’apertura</b><small>Quando apri l’app, se c’è una puntata nuova rispetto all’ultima volta.</small></div>
  <button class="button small ${extra.notifyNewEpisodes?'primary':'secondary'}" data-action="toggle-new-episode-alerts" aria-pressed="${!!extra.notifyNewEpisodes}">${extra.notifyNewEpisodes?'Attivo':'Disattivo'}</button></div>
  ${typeof pushNotifyPanel==='function'?pushNotifyPanel():'<p class="smallprint">Le notifiche push in background si attivano dal pannello sottostante quando disponibili.</p>'}
+ ${nextEpisodeReminderMarkup()}
  <p class="smallprint">Su iPhone: apri l’app dalla schermata Home (PWA), poi consenti le notifiche. L’email di accesso non è necessaria.</p>
  </section>
  <section class="paper-panel"><h3>${art('map')} Promemoria visione</h3><p>Il promemoria compare <b>quando apri l’app</b>, se non guardi episodi da alcuni giorni.</p><label class="setting-select">Ricordamelo dopo<select id="reminder-days">${[0,1,2,3,5,7,14,30].map(d=>`<option value="${d}" ${extra.reminderDays===d?'selected':''}>${d===0?'Disattivato':`${d} giorni`}</option>`).join('')}</select></label><button class="button small secondary" data-action="notification-test">Prova notifica</button><p class="smallprint">Locale, senza email.</p></section>
@@ -565,7 +567,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  ${offlinePanelMarkup()}<section class="paper-panel pwa-install-panel"><h3>${art('map')} Installa su iPhone</h3><ol class="ios-install-steps"><li>Apri Rotta Canonica in <b>Safari</b>, non nel browser interno di un social.</li><li>Tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b> e apri l’app dalla nuova icona.</li></ol><p>Per l’uso offline, apri una volta l’app con la connessione attiva: la preparazione avviene in sottofondo (peso e limite dichiarati qui sopra). Il feed delle nuove puntate viene aggiornato quando torni online.</p><p class="smallprint">L’accesso email non trasferisce progressi o preferiti tra dispositivi. Per farlo manualmente usa Esporta/Importa backup.</p></section>
  <section class="paper-panel"><h3>${art('compass')} Fonti e attribuzioni</h3><p>I titoli e le sinossi italiane sono tratti dalle schede della community di One Piece Wiki Italia; le corrispondenze capitolo/pagina sono tratte da Template:WC. Le attribuzioni e le revisioni sono conservate nei metadati delle singole schede.</p><p>I contenuti della community Fandom sono disponibili con licenza <b>CC BY-SA 3.0</b>, salvo diversa indicazione. I titoli Jikan/MyAnimeList sono usati solo come fallback quando manca una scheda italiana.</p><div class="attribution-links"><a href="https://onepiece.fandom.com/it/wiki/Episodi_e_film" target="_blank" rel="noopener noreferrer">One Piece Wiki Italia</a><a href="https://onepiece.fandom.com/wiki/Template:WC" target="_blank" rel="noopener noreferrer">Template:WC</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Licenza CC BY-SA 3.0</a></div><p class="smallprint">Rotta Canonica è un progetto fan non ufficiale e non è affiliato a Eiichirō Oda, Shueisha, Toei Animation o Fandom.</p></section></div></div>`}
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
- <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
+ <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('quiz','Quiz','Domande senza spoiler','spyglass')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
 /* Pacchetto G tappa 2: percorso saghe e statistiche arricchite.
    Solo lettura dei dati esistenti (visti, date di visione, voti,
    preferiti, note): nessun dato eliminato, nessuna nuova chiave. */
@@ -716,6 +718,460 @@ function voyageStatsMarkup(){
    <div class="g2-metric"><b>${s.achievements}/${s.achievementsTotal}</b><span>Ricompense sbloccate</span></div>
   </div>
  </section>`;
+}
+/* Pacchetto G tappa 3: quiz anti-spoiler e promemoria nuovi episodi.
+   Domande solo dai dati veri del catalogo; con protezione Nessuno/Leggero
+   il quiz usa solo episodi visti più il prossimo del percorso, con
+   Completi tutto il catalogo. Record separati per categoria e
+   difficoltà, salvati in extra (backup incluso), mai dati eliminati. */
+const QUIZ_CATEGORIES={saghe:'Saghe e archi',personaggi:'Personaggi ciurma',episodi:'Episodi e titoli',misto:'Misto'};
+const QUIZ_DIFFICULTIES={
+ easy:{label:'Facile',desc:'Domande di base: saghe, ruoli e titoli.'},
+ normal:{label:'Normale',desc:'Archi, epiteti, capitoli manga e anni di uscita.'},
+ hard:{label:'Difficile',desc:'Intervalli di episodi, soglie dei personaggi e ordine nella storia.'}
+};
+function sanitizeQuizRecords(value){
+ const out={};
+ if(!value||typeof value!=='object'||Array.isArray(value))return out;
+ for(const [key,rec] of Object.entries(value)){
+  if(!/^(saghe|personaggi|episodi|misto):(easy|normal|hard)$/.test(key))continue;
+  if(!rec||typeof rec!=='object')continue;
+  const best=Math.max(0,Math.min(10,Math.floor(Number(rec.best)||0)));
+  const total=Math.max(best,Math.min(10,Math.floor(Number(rec.total)||0)));
+  const plays=Math.max(0,Math.min(100000,Math.floor(Number(rec.plays)||0)));
+  const lastScore=Math.max(0,Math.min(10,Math.floor(Number(rec.lastScore)||0)));
+  const lastAt=Number.isFinite(Number(rec.lastAt))&&Number(rec.lastAt)>0?Number(rec.lastAt):0;
+  if(plays>0||best>0)out[key]={best,total,plays,lastScore,lastAt};
+ }
+ return out;
+}
+function mergeQuizRecords(current,incoming){
+ const merged=sanitizeQuizRecords(current);
+ for(const [key,rec] of Object.entries(sanitizeQuizRecords(incoming))){
+  const old=merged[key];
+  if(!old){merged[key]=rec;continue}
+  merged[key]={
+   best:Math.max(old.best,rec.best),
+   total:Math.max(old.total,rec.total),
+   plays:Math.max(old.plays,rec.plays),
+   lastScore:rec.lastAt>=old.lastAt?rec.lastScore:old.lastScore,
+   lastAt:Math.max(old.lastAt,rec.lastAt)
+  };
+ }
+ return merged;
+}
+function quizAllowedEpisodes(){
+ const canon=allCanon.filter(n=>n<=BASE_MAX);
+ if(spoilerLevel()==='full')return canon;
+ const allowed=new Set(canon.filter(n=>watched.has(n)));
+ const next=getNext();
+ if(next&&next<=BASE_MAX)allowed.add(next);
+ return [...allowed].sort((a,b)=>a-b);
+}
+function quizAllowedMax(allowed){return allowed.length?Math.max(...allowed):0}
+function quizCharacters(allowed){
+ if(spoilerLevel()==='full')return CHARACTERS.slice();
+ const max=quizAllowedMax(allowed);
+ return CHARACTERS.filter(c=>c.unlock<=max);
+}
+function quizSagas(allowed){
+ if(spoilerLevel()==='full')return SAGA_GROUPS.slice();
+ const max=quizAllowedMax(allowed);
+ return SAGA_GROUPS.filter(g=>g.first<=max&&allowed.some(n=>n>=g.first&&n<=g.last));
+}
+function quizArcs(allowed){
+ const arcs=arcData.map((a,i)=>({a,i})).filter(({a})=>a[1]<=BASE_MAX);
+ if(spoilerLevel()==='full')return arcs;
+ const max=quizAllowedMax(allowed);
+ return arcs.filter(({a})=>a[1]<=max&&allowed.some(n=>n>=a[1]&&n<=a[2]));
+}
+function quizShuffle(list,rng){
+ const out=list.slice();
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
+ return out;
+}
+function quizQuestion(text,correct,distractors,explanation,rng){
+ const seen=new Set([String(correct)]);
+ const wrong=[];
+ for(const d of quizShuffle(distractors.map(String),rng)){
+  if(seen.has(d))continue;
+  seen.add(d);wrong.push(d);
+  if(wrong.length===3)break;
+ }
+ if(wrong.length<3)return null;
+ const options=quizShuffle([String(correct),...wrong],rng);
+ return {text,options,answer:options.indexOf(String(correct)),explanation};
+}
+function quizNumericDistractors(correct,pool,rng){
+ const out=new Set(pool.filter(n=>Number.isInteger(n)&&n!==correct).map(String));
+ for(const delta of [1,-1,2,-2,5,-5,10,-10,25,-25]){
+  if(out.size>=8)break;
+  if(correct+delta>=1)out.add(String(correct+delta));
+ }
+ return quizShuffle([...out],rng);
+}
+function quizSagaQuestions(allowed,diff,rng){
+ const sagas=quizSagas(allowed),arcs=quizArcs(allowed),qs=[];
+ const sagaNames=sagas.map(g=>g.name),arcNames=arcs.map(({a})=>a[0]);
+ for(const n of allowed){
+  const arc=episodeArc(n);
+  if(diff==='easy'){
+   const q=quizQuestion(`In quale saga si trova l’episodio ${n}?`,arc[3],sagaNames.filter(s=>s!==arc[3]),
+    `L’episodio ${n} è nell’arco «${arc[0]}», saga ${arc[3]} (ep. ${SAGA_GROUPS.find(g=>g.name===arc[3])?.first}–${SAGA_GROUPS.find(g=>g.name===arc[3])?.last}).`,rng);
+   if(q)qs.push(q);
+  }else if(diff==='normal'){
+   const q=quizQuestion(`In quale arco si trova l’episodio ${n}?`,arc[0],arcNames.filter(s=>s!==arc[0]),
+    `L’episodio ${n} appartiene all’arco «${arc[0]}» (ep. ${arc[1]}–${arc[2]}), saga ${arc[3]}.`,rng);
+   if(q)qs.push(q);
+  }
+ }
+ for(const g of sagas){
+  if(diff==='easy'){
+   const q=quizQuestion(`Da quale episodio comincia la saga ${g.name}?`,g.first,
+    quizNumericDistractors(g.first,sagas.map(x=>x.first),rng),
+    `La saga ${g.name} copre gli episodi ${g.first}–${g.last}.`,rng);
+   if(q)qs.push(q);
+  }
+  if(diff==='easy'){
+   const rangeLabel=`Episodi ${g.first}–${g.last}`;
+   const span=g.last-g.first;
+   const q=quizQuestion(`Quali episodi copre la saga ${g.name}?`,rangeLabel,
+    [1,2,3].map(k=>`Episodi ${g.first+k*span}–${g.last+k*span}`),
+    `La saga ${g.name} copre gli episodi ${g.first}–${g.last}.`,rng);
+   if(q)qs.push(q);
+   const canonCount=allCanon.filter(n=>n>=g.first&&n<=g.last).length;
+   const q2=quizQuestion(`Quanti episodi del percorso senza filler ha la saga ${g.name}?`,canonCount,
+    quizNumericDistractors(canonCount,[10,25,40,60,90,120],rng),
+    `La saga ${g.name} (ep. ${g.first}–${g.last}) ha ${canonCount} episodi nel percorso senza filler.`,rng);
+   if(q2)qs.push(q2);
+  }
+  if(diff==='hard'){
+   const q=quizQuestion(`Qual è l’ultimo episodio della saga ${g.name} nel catalogo?`,g.last,
+    quizNumericDistractors(g.last,sagas.map(x=>x.last),rng),
+    `La saga ${g.name} copre gli episodi ${g.first}–${g.last}.`,rng);
+   if(q)qs.push(q);
+  }
+ }
+ for(const {a,i} of arcs){
+  if(diff==='normal'){
+   const q=quizQuestion(`A quale saga appartiene l’arco «${a[0]}»?`,a[3],sagaNames.filter(s=>s!==a[3]),
+    `L’arco «${a[0]}» (ep. ${a[1]}–${a[2]}) fa parte della saga ${a[3]}.`,rng);
+   if(q)qs.push(q);
+  }
+  if(diff==='normal'){
+   const q2=quizQuestion(`Da quale episodio comincia l’arco «${a[0]}»?`,a[1],
+    quizNumericDistractors(a[1],arcs.map(({a:x})=>x[1]),rng),
+    `L’arco «${a[0]}» copre gli episodi ${a[1]}–${a[2]}, saga ${a[3]}.`,rng);
+   if(q2)qs.push(q2);
+   const arcCanon=allCanon.filter(n=>n>=a[1]&&n<=a[2]).length;
+   const q3=quizQuestion(`Quanti episodi del percorso senza filler ha l’arco «${a[0]}»?`,arcCanon,
+    quizNumericDistractors(arcCanon,[3,5,8,12,20,35],rng),
+    `L’arco «${a[0]}» (ep. ${a[1]}–${a[2]}) ha ${arcCanon} episodi nel percorso senza filler.`,rng);
+   if(q3)qs.push(q3);
+  }
+  if(diff==='hard'){
+   const rangeLabel=`Episodi ${a[1]}–${a[2]}`;
+   const span=a[2]-a[1]+1;
+   const q=quizQuestion(`Quali episodi copre l’arco «${a[0]}»?`,rangeLabel,
+    [...arcs.filter(x=>x.i!==i).map(({a:x})=>`Episodi ${x[1]}–${x[2]}`),
+     ...[1,2,3].map(k=>`Episodi ${a[1]+k*span}–${a[2]+k*span}`)],
+    `L’arco «${a[0]}» copre gli episodi ${a[1]}–${a[2]}, saga ${a[3]}.`,rng);
+   if(q)qs.push(q);
+   const nextArc=arcs.find(x=>x.i===i+1);
+   if(nextArc){
+    const q2=quizQuestion(`Quale arco viene subito dopo «${a[0]}»?`,nextArc.a[0],
+     arcNames.filter(s=>s!==nextArc.a[0]&&s!==a[0]),
+     `Dopo «${a[0]}» (ep. ${a[1]}–${a[2]}) viene «${nextArc.a[0]}» (ep. ${nextArc.a[1]}–${nextArc.a[2]}).`,rng);
+    if(q2)qs.push(q2);
+   }
+  }
+ }
+ return qs;
+}
+function quizCharacterQuestions(allowed,diff,rng){
+ const chars=quizCharacters(allowed),max=quizAllowedMax(allowed),qs=[];
+ const names=chars.map(c=>c.name),roles=chars.map(c=>c.role),orgs=[...new Set(chars.map(c=>characterOrg(c)))];
+ for(const c of chars){
+  if(diff==='easy'){
+   const q=quizQuestion(`Qual è il ruolo di ${c.name} nella ciurma?`,c.role,roles.filter(r=>r!==c.role),
+    `${c.name} è ${c.role.toLowerCase()} (${characterOrg(c)}).`,rng);
+   if(q)qs.push(q);
+   const sameRole=chars.filter(x=>x.role===c.role);
+   if(sameRole.length===1){
+    const q2=quizQuestion(`Chi è ${c.role.toLowerCase()} nella ciurma?`,c.name,names.filter(n=>n!==c.name),
+     `${c.name} è ${c.role.toLowerCase()} (${characterOrg(c)}).`,rng);
+    if(q2)qs.push(q2);
+   }
+  }else if(diff==='normal'){
+   const aliasAt=characterAliasThreshold(c);
+   if(c.alias&&(spoilerLevel()==='full'||aliasAt<=max)){
+    const aliases=chars.filter(x=>x.alias&&(spoilerLevel()==='full'||characterAliasThreshold(x)<=max)).map(x=>x.alias);
+    const q=quizQuestion(`Qual è l’epiteto di ${c.name}?`,c.alias,aliases.filter(a=>a!==c.alias),
+     `${c.name} è noto come «${c.alias}».`,rng);
+    if(q)qs.push(q);
+   }
+   if(c.alias&&(spoilerLevel()==='full'||aliasAt<=max)){
+    const q3=quizQuestion(`Chi è noto come «${c.alias}»?`,c.name,names.filter(n=>n!==c.name),
+     `«${c.alias}» è l’epiteto di ${c.name} (${c.role}).`,rng);
+    if(q3)qs.push(q3);
+   }
+   if(orgs.length>=4){
+    const q=quizQuestion(`A quale gruppo appartiene ${c.name} nella guida?`,characterOrg(c),orgs.filter(o=>o!==characterOrg(c)),
+     `${c.name} è nella sezione ${characterOrg(c)} (ruolo: ${c.role}).`,rng);
+    if(q)qs.push(q);
+   }
+   const saga=characterSaga(c);
+   const sagaNames=quizSagas(allowed).map(g=>g.name);
+   const q=quizQuestion(`In quale saga si sblocca la scheda di ${c.name}?`,saga.name,sagaNames.filter(s=>s!==saga.name),
+    `La scheda di ${c.name} si sblocca all’episodio ${c.unlock}, saga ${saga.name}.`,rng);
+   if(q)qs.push(q);
+  }else if(diff==='hard'){
+   const q=quizQuestion(`A quale episodio si sblocca la scheda di ${c.name} in Rotta Canonica?`,c.unlock,
+    quizNumericDistractors(c.unlock,chars.map(x=>x.unlock),rng),
+    `La scheda di ${c.name} si sblocca all’episodio ${c.unlock}: è una soglia anti-spoiler prudente, non necessariamente la prima apparizione.`,rng);
+   if(q)qs.push(q);
+   const aliasAt=characterAliasThreshold(c);
+   if(c.alias&&aliasAt!==c.unlock&&(spoilerLevel()==='full'||aliasAt<=max)){
+    const q2=quizQuestion(`Da quale episodio l’epiteto «${c.alias}» di ${c.name} è visibile nella guida?`,aliasAt,
+     quizNumericDistractors(aliasAt,chars.map(x=>characterAliasThreshold(x)),rng),
+     `L’epiteto «${c.alias}» diventa visibile dall’episodio ${aliasAt}.`,rng);
+    if(q2)qs.push(q2);
+   }
+  }
+ }
+ return qs;
+}
+function quizEpisodeQuestions(allowed,diff,rng){
+ const qs=[];
+ const titled=allowed.filter(n=>{const t=epInfo(n).title;return t&&t!==`Episodio ${n}`});
+ const watchedTitled=titled.filter(n=>watched.has(n)||spoilerLevel()==='full');
+ const titles=titled.map(n=>epInfo(n).title);
+ for(const n of watchedTitled){
+  const ep=epInfo(n);
+  if(diff==='easy'){
+   const q=quizQuestion(`Qual è il titolo dell’episodio ${n}?`,ep.title,titles.filter(t=>t!==ep.title),
+    `L’episodio ${n} si intitola «${ep.title}» (arco ${ep.arc}).`,rng);
+   if(q)qs.push(q);
+   const q2=quizQuestion(`Che numero ha l’episodio «${ep.title}»?`,n,
+    quizNumericDistractors(n,allowed,rng),
+    `«${ep.title}» è l’episodio ${n} (arco ${ep.arc}).`,rng);
+   if(q2)qs.push(q2);
+  }else if(diff==='normal'){
+   if(ep.chapter){
+    const chapters=titled.map(m=>epInfo(m).chapter).filter(Boolean);
+    const q=quizQuestion(`Quali capitoli del manga copre l’episodio ${n}?`,ep.chapter,
+     chapters.filter(c=>String(c)!==String(ep.chapter)),
+     `L’episodio ${n} «${ep.title}» copre i capitoli ${ep.chapter}.`,rng);
+    if(q)qs.push(q);
+   }
+   if(ep.aired&&/^\d{4}-/.test(ep.aired)){
+    const year=Number(ep.aired.slice(0,4));
+    const q=quizQuestion(`In che anno è uscito in Giappone l’episodio ${n}?`,year,
+     quizNumericDistractors(year,[1999,2005,2010,2015,2020,2024],rng),
+     `L’episodio ${n} «${ep.title}» è uscito il ${ep.aired}.`,rng);
+    if(q)qs.push(q);
+   }
+  }else if(diff==='hard'){
+   if(ep.chapter){
+    const q=quizQuestion(`L’episodio «${ep.title}» copre quali capitoli del manga?`,ep.chapter,
+     titled.map(m=>epInfo(m).chapter).filter(c=>c&&String(c)!==String(ep.chapter)),
+     `«${ep.title}» è l’episodio ${n} e copre i capitoli ${ep.chapter}.`,rng);
+    if(q)qs.push(q);
+   }
+   const others=watchedTitled.filter(m=>m!==n);
+   if(others.length>=3){
+    const picks=quizShuffle(others,rng).slice(0,3);
+    const all=[n,...picks].sort((a,b)=>a-b);
+    const first=all[0],firstTitle=epInfo(first).title;
+    const q=quizQuestion('Quale di questi episodi viene prima nella storia?',firstTitle,
+     picks.map(m=>epInfo(m).title),
+     `«${firstTitle}» è l’episodio ${first}, prima di ${picks.map(m=>`«${epInfo(m).title}» (ep. ${m})`).join(', ')}.`,rng);
+    if(q)qs.push(q);
+   }
+  }
+ }
+ return qs;
+}
+function buildQuizQuestions(category,difficulty,rng){
+ const random=typeof rng==='function'?rng:Math.random;
+ const allowed=quizAllowedEpisodes();
+ let pool=[];
+ if(category==='saghe')pool=quizSagaQuestions(allowed,difficulty,random);
+ else if(category==='personaggi')pool=quizCharacterQuestions(allowed,difficulty,random);
+ else if(category==='episodi')pool=quizEpisodeQuestions(allowed,difficulty,random);
+ else if(category==='misto')pool=[
+  ...quizSagaQuestions(allowed,difficulty,random),
+  ...quizCharacterQuestions(allowed,difficulty,random),
+  ...quizEpisodeQuestions(allowed,difficulty,random)
+ ];
+ const seen=new Set(),unique=[];
+ for(const q of quizShuffle(pool,random)){
+  if(seen.has(q.text))continue;
+  seen.add(q.text);unique.push(q);
+  if(unique.length>=10)break;
+ }
+ return {questions:unique,allowedCount:allowed.length};
+}
+let quizState={category:'misto',difficulty:'easy',questions:[],index:0,score:0,selected:null,finished:false,started:false};
+function quizRecordLabel(category,difficulty){
+ const rec=sanitizeQuizRecords(extra.quizRecords)[category+':'+difficulty];
+ return rec?`Record ${rec.best}/${rec.total} · ${rec.plays} ${rec.plays===1?'partita':'partite'}`:'Nessun record ancora';
+}
+function quizView(){
+ const level=spoilerLevel();
+ const allowed=quizAllowedEpisodes();
+ const catalogReady=Object.keys(catalog||{}).length>0;
+ const poolNote=level==='full'
+  ?'Protezione spoiler Completi: le domande usano tutto il catalogo.'
+  :`Protezione spoiler ${SPOILER_LEVELS[level]}: le domande usano solo i ${allowed.filter(n=>watched.has(n)).length} episodi che hai visto più il prossimo del percorso. Niente nomi o titoli oltre il tuo punto.`;
+ const catButtons=Object.entries(QUIZ_CATEGORIES).map(([value,label])=>
+  `<button type="button" class="button small ${quizState.category===value?'primary':'secondary'} g3-btn" data-action="quiz-category" data-category="${value}" aria-pressed="${quizState.category===value}">${label}</button>`).join('');
+ const diffButtons=Object.entries(QUIZ_DIFFICULTIES).map(([value,d])=>
+  `<button type="button" class="button small ${quizState.difficulty===value?'primary':'secondary'} g3-btn" data-action="quiz-difficulty" data-difficulty="${value}" aria-pressed="${quizState.difficulty===value}">${d.label}</button>`).join('');
+ let body='';
+ if(quizState.started&&quizState.questions.length&&!quizState.finished){
+  const q=quizState.questions[quizState.index];
+  const answered=quizState.selected!==null;
+  body=`<section class="paper-panel g3-quiz-card" aria-label="Domanda ${quizState.index+1} di ${quizState.questions.length}">
+   <div class="g3-quiz-meta"><span>Domanda ${quizState.index+1} di ${quizState.questions.length}</span><span>Punteggio ${quizState.score}</span></div>
+   <div class="g3-progress" role="progressbar" aria-label="Avanzamento quiz" aria-valuemin="0" aria-valuemax="${quizState.questions.length}" aria-valuenow="${quizState.index+(answered?1:0)}"><span style="width:${Math.round((quizState.index+(answered?1:0))/quizState.questions.length*100)}%"></span></div>
+   <h3 class="g3-question">${cleanText(q.text)}</h3>
+   <div class="g3-options">${q.options.map((option,i)=>{
+     const cls=answered?(i===q.answer?'is-correct':i===quizState.selected?'is-wrong':''):'';
+     return `<button type="button" class="button secondary g3-option ${cls}" data-action="quiz-answer" data-option="${i}" ${answered?'disabled':''} aria-pressed="${quizState.selected===i}">${cleanText(option)}</button>`;
+   }).join('')}</div>
+   ${answered?`<div class="g3-feedback ${quizState.selected===q.answer?'is-correct':'is-wrong'}" role="status">
+     <b>${quizState.selected===q.answer?'✅ Giusto!':'❌ Non è questa.'}</b>
+     <p>${cleanText(q.explanation)}</p>
+     <button type="button" class="button primary g3-btn" data-action="quiz-next">${quizState.index+1>=quizState.questions.length?'Vedi il risultato':'Prossima domanda'}</button>
+   </div>`:''}
+   <div class="g3-actions"><button type="button" class="button small secondary g3-btn" data-action="quiz-quit">Esci dal quiz</button></div>
+  </section>`;
+ }else if(quizState.finished){
+  body=`<section class="paper-panel g3-quiz-card" aria-label="Risultato quiz">
+   <span class="g3-kicker">RISULTATO</span>
+   <h3>Hai fatto ${quizState.score} su ${quizState.questions.length}</h3>
+   <p>${quizState.score===quizState.questions.length?'Perfetto, capitano! 🏴‍☠️':quizState.score>=Math.ceil(quizState.questions.length/2)?'Ottima rotta: continua così.':'La rotta è lunga: riprova quando vuoi.'}</p>
+   <p class="g3-note">${QUIZ_CATEGORIES[quizState.category]} · ${QUIZ_DIFFICULTIES[quizState.difficulty].label} — ${quizRecordLabel(quizState.category,quizState.difficulty)}. Il record è salvato sul dispositivo e nel backup.</p>
+   <div class="g3-actions">
+    <button type="button" class="button primary g3-btn" data-action="quiz-start">Gioca ancora</button>
+    <button type="button" class="button secondary g3-btn" data-action="quiz-quit">Cambia categoria</button>
+   </div>
+  </section>`;
+ }else{
+  const preview=buildQuizQuestions(quizState.category,quizState.difficulty,()=>0.5);
+  const enough=preview.questions.length>=3;
+  body=`<section class="paper-panel g3-quiz-card" aria-label="Scegli il quiz">
+   <span class="g3-kicker">QUIZ ANTI-SPOILER</span>
+   <h3>Quanto conosci la tua rotta?</h3>
+   <p>${poolNote}</p>
+   <b>Categoria</b>
+   <div class="g3-choices" role="group" aria-label="Categoria quiz">${catButtons}</div>
+   <b>Difficoltà</b>
+   <div class="g3-choices" role="group" aria-label="Difficoltà quiz">${diffButtons}</div>
+   <p class="g3-note">${QUIZ_DIFFICULTIES[quizState.difficulty].desc} Fino a 10 domande, solo dai dati veri del catalogo, con spiegazione dopo ogni risposta.</p>
+   <p class="g3-note">${QUIZ_CATEGORIES[quizState.category]} · ${QUIZ_DIFFICULTIES[quizState.difficulty].label} — ${quizRecordLabel(quizState.category,quizState.difficulty)}.</p>
+   ${!catalogReady?'<p class="g3-note" role="status">Catalogo in caricamento: aspetta un attimo e il quiz sarà pronto.</p>'
+    :enough?`<button type="button" class="button primary g3-btn g3-start" data-action="quiz-start">Inizia il quiz (${preview.questions.length} domande)</button>`
+    :`<div class="g3-feedback is-wrong" role="status"><b>Ancora pochi dati per questa categoria.</b><p>Con la protezione spoiler ${SPOILER_LEVELS[level]} e gli episodi visti finora non ci sono abbastanza domande sicure (${preview.questions.length} disponibili, ne servono almeno 3). Guarda qualche episodio in più, prova un’altra categoria, oppure alza la protezione a Completi nelle Impostazioni se non temi gli spoiler.</p></div>`}
+  </section>`;
+ }
+ const records=sanitizeQuizRecords(extra.quizRecords);
+ const recordRows=Object.entries(QUIZ_CATEGORIES).map(([cat,label])=>
+  `<div class="g3-record-row"><b>${label}</b>${Object.entries(QUIZ_DIFFICULTIES).map(([diff,d])=>{
+    const rec=records[cat+':'+diff];
+    return `<span>${d.label}: ${rec?rec.best+'/'+rec.total:'—'}</span>`;
+  }).join('')}</div>`).join('');
+ return `<div class="section-shell">${sectionHeader('Quiz della rotta','Domande senza spoiler oltre il tuo punto: saghe, personaggi ed episodi che hai già incontrato.')}
+ ${body}
+ <section class="paper-panel g3-records" aria-label="I tuoi record quiz">
+  <h3>I tuoi record</h3>
+  <p class="g3-note">Record separati per categoria e difficoltà, salvati sul dispositivo e inclusi nel backup. Importare un backup non cancella i record migliori.</p>
+  ${recordRows}
+ </section></div>`;
+}
+function startQuiz(){
+ const built=buildQuizQuestions(quizState.category,quizState.difficulty);
+ if(built.questions.length<3){toast('Ancora pochi dati per questo quiz: guarda qualche episodio in più');render();return}
+ quizState={...quizState,questions:built.questions,index:0,score:0,selected:null,finished:false,started:true};
+ render();
+ window.scrollTo({top:0,behavior:motionScrollBehavior()});
+}
+function finishQuiz(){
+ if(quizState.finished)return;
+ quizState.finished=true;
+ const key=quizState.category+':'+quizState.difficulty;
+ const records=sanitizeQuizRecords(extra.quizRecords);
+ const old=records[key]||{best:0,total:0,plays:0,lastScore:0,lastAt:0};
+ records[key]={
+  best:Math.max(old.best,quizState.score),
+  total:Math.max(old.total,quizState.questions.length),
+  plays:old.plays+1,
+  lastScore:quizState.score,
+  lastAt:Date.now()
+ };
+ extra.quizRecords=records;
+ extra.settingsUpdatedAt=Date.now();
+ saveExtra();
+}
+/* Promemoria nuovi episodi: push esistente spiegato onestamente,
+   stato del permesso chiaro, prova notifica e file Calendario solo
+   con una data futura verificata (mai date inventate). */
+function nextVerifiedRelease(releases,today){
+ const day=typeof today==='string'?today:new Date().toISOString().slice(0,10);
+ const future=(Array.isArray(releases)?releases:[])
+  .filter(e=>e&&Number.isInteger(Number(e.number))&&typeof e.aired==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.aired)&&e.aired>day)
+  .sort((a,b)=>a.aired.localeCompare(b.aired)||Number(a.number)-Number(b.number));
+ return future[0]||null;
+}
+function icsEscape(text){return String(text||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function buildReleaseIcs(release,now){
+ if(!release||!/^\d{4}-\d{2}-\d{2}$/.test(release.aired||''))return '';
+ const stamp=(now instanceof Date?now:new Date()).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ const date=release.aired.replace(/-/g,'');
+ const title=release.title?`One Piece episodio ${release.number}: ${release.title}`:`One Piece episodio ${release.number}`;
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rotta Canonica//Promemoria nuovi episodi//IT','BEGIN:VEVENT',
+  `UID:rotta-canonica-episodio-${release.number}@rotta-canonica-one-piece.vercel.app`,
+  `DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${date}`,
+  `SUMMARY:${icsEscape(title)}`,
+  `DESCRIPTION:${icsEscape('Nuova puntata di One Piece secondo il catalogo verificato di Rotta Canonica. Apri la guida: https://rotta-canonica-one-piece.vercel.app/#/episodi/'+release.number)}`,
+  'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY',`DESCRIPTION:${icsEscape('Domani esce '+title)}`,'END:VALARM',
+  'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+}
+function isStandaloneApp(){
+ try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch{return false}
+}
+function nextEpisodeReminderMarkup(){
+ const permission=typeof Notification!=='undefined'?Notification.permission:'non disponibile';
+ const standalone=isStandaloneApp();
+ const pushOn=!!extra.pushEnabled;
+ const release=nextVerifiedRelease(typeof weeklyEpisodes!=='undefined'?weeklyEpisodes:[]);
+ const latest=typeof weeklyEpisodes!=='undefined'&&weeklyEpisodes.length?weeklyEpisodes[weeklyEpisodes.length-1]:null;
+ const permLabel=permission==='granted'?'concesso ✅':permission==='denied'?'negato ❌ (riattivalo nelle impostazioni dell’iPhone)':permission==='default'?'non ancora chiesto':'non disponibile in questo browser';
+ return `<div class="g3-reminder">
+  <div class="setting-item"><div><b>Stato promemoria</b>
+  <small>App installata sulla schermata Home: <b>${standalone?'sì':'no'}</b> · Permesso notifiche: <b>${permLabel}</b> · Push in background: <b>${pushOn?'attive su questo dispositivo':'non attive'}</b>.</small>
+  <small>Su iPhone le notifiche push arrivano <b>solo</b> se apri Rotta Canonica dall’icona sulla schermata Home (app installata) e hai concesso il permesso: da Safari in una scheda normale non arrivano a app chiusa. Il controllo delle nuove puntate è settimanale, quindi l’avviso può arrivare con qualche giorno di ritardo: nessuna promessa di immediatezza. Senza push resta l’avviso all’apertura qui sopra.</small></div></div>
+  <div class="row-buttons">
+   <button type="button" class="button small secondary g3-btn" data-action="notification-test">Prova notifica</button>
+   <button type="button" class="button small secondary g3-btn" data-action="check-new-episodes">Controlla ora nuove puntate</button>
+   ${release?`<button type="button" class="button small primary g3-btn" data-action="release-ics">Aggiungi al Calendario: ep. ${release.number} (${cleanText(release.aired)})</button>`:''}
+  </div>
+  <p class="smallprint">${release
+   ?`Prossima uscita con data verificata nel catalogo: episodio ${release.number} il ${cleanText(release.aired)}. Il pulsante scarica un file Calendario (.ics) con avviso il giorno prima: aprilo e tocca «Aggiungi» nel Calendario dell’iPhone; se non si apre, cercalo in File → Download.`
+   :`Nessuna data futura verificata nel catalogo${latest?` (ultima puntata nota: ep. ${latest.number} del ${cleanText(latest.aired)})`:''}: non inventiamo una data per il Calendario. Quando il controllo settimanale registrerà una prossima uscita con data verificata, qui comparirà il pulsante per aggiungerla al Calendario dell’iPhone.`}</p>
+ </div>`;
+}
+function downloadReleaseIcs(){
+ const release=nextVerifiedRelease(typeof weeklyEpisodes!=='undefined'?weeklyEpisodes:[]);
+ if(!release){toast('Nessuna data futura verificata: niente file Calendario inventato');return}
+ const blob=new Blob([buildReleaseIcs(release)],{type:'text/calendar;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=`one-piece-episodio-${release.number}.ics`;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2500);
+ toast('File Calendario pronto: aprilo e tocca Aggiungi (se non si apre, File → Download)');
 }
 function moreStats(){return voyageStatsMarkup()+ `<div class="paper-panel extras-quick"><div><h3>Il viaggio continua</h3><p>${extra.favorites.length} episodi preferiti · ${notesSummary().length} note · ${ACHIEVEMENTS.filter(a=>a.test()).length} ricompense.</p></div><div class="row-buttons"><button class="button small secondary" data-tab="journal">Diario</button><button class="button small secondary" data-tab="achievements">Ricompense</button><button class="button small secondary" data-tab="settings">Impostazioni</button></div></div>`}
 async function loadCatalog(){try{const r=await fetch('/data/episodes-index.json');if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={title:typeof e.title==='string'&&e.title.trim()?e.title:null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,aired:typeof e.aired==='string'?e.aired:null,hasSummary:e.hasSummary?1:0,summaryStatus:e.summaryStatus||null,summary:null,chapterDetails:[],source:null,titleSource:null,summarySource:null,chapterSource:null,editorialSource:null,verifiedAt:null,summaryLanguage:null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
@@ -1025,7 +1481,7 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'theme-toggle':extra.appearanceStyle=extra.appearanceStyle==='anime'?'ocean':'anime';extra.theme=extra.appearanceStyle==='ocean'?'ocean':'light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();return true;
  case 'visual-reset':extra.colorScheme='auto';extra.textSize='normal';extra.appearanceStyle='anime';extra.symbolStyle='anime';extra.colorPalette='coral';extra.customAccent='#dc4c34';extra.animationLevel='full';extra.theme='light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Grafica anime ripristinata');return true;
  case 'share-backup':{const backup={app:'Rotta Canonica',version:5,exported:new Date().toISOString(),start,watched:[...watched],extras:extra};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const file=new File([blob],'rotta-canonica-backup.json',{type:'application/json'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Backup Rotta Canonica'});toast('Backup condiviso')}else exportProgress()}catch(e){if(e.name!=='AbortError'){exportProgress();toast('Backup scaricato per condividerlo manualmente')}}return true}
- case 'notification-test':{if(!('Notification' in window)){toast('Notifiche non disponibili nel browser');return true}try{const p=await Notification.requestPermission();if(p==='granted')new Notification('Rotta Canonica',{body:'Le tue avventure ti aspettano!'});else toast('Permesso notifiche non concesso')}catch{toast('Notifiche non disponibili qui')}return true}
+ case 'notification-test':{if(!('Notification' in window)){toast('Notifiche non disponibili in questo browser: su iPhone apri l’app dalla schermata Home');return true}try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Permesso notifiche non concesso: riattivalo nelle impostazioni dell’iPhone');if(tab==='settings')render();return true}let shown=false;try{const reg=await navigator.serviceWorker?.ready;if(reg?.showNotification){await reg.showNotification('Rotta Canonica',{body:'Prova riuscita: le notifiche funzionano su questo dispositivo.',icon:'/icon-192.png',badge:'/icon-192.png'});shown=true}}catch{}if(!shown){try{new Notification('Rotta Canonica',{body:'Prova riuscita: le notifiche funzionano su questo dispositivo.'});shown=true}catch{}}toast(shown?'Notifica di prova inviata':'Permesso concesso, ma la notifica di prova non è partita qui');if(tab==='settings')render()}catch{toast('Notifiche non disponibili qui')}return true}
  case 'toggle-new-episode-alerts':{
   extra.notifyNewEpisodes=!extra.notifyNewEpisodes;saveExtra();
   if(extra.notifyNewEpisodes){
@@ -1035,6 +1491,14 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
   toast(extra.notifyNewEpisodes?'Avvisi nuovi episodi attivati':'Avvisi nuovi episodi disattivati');
   render();return true;
  }
+ case 'quiz-category':{if(QUIZ_CATEGORIES[t.dataset.category]){quizState.category=t.dataset.category;quizState.started=false;quizState.finished=false;render()}return true}
+ case 'quiz-difficulty':{if(QUIZ_DIFFICULTIES[t.dataset.difficulty]){quizState.difficulty=t.dataset.difficulty;quizState.started=false;quizState.finished=false;render()}return true}
+ case 'quiz-start':startQuiz();return true;
+ case 'quiz-answer':{const i=Number(t.dataset.option);if(!quizState.started||quizState.finished||quizState.selected!==null)return true;const q=quizState.questions[quizState.index];if(!q||!Number.isInteger(i)||i<0||i>=q.options.length)return true;quizState.selected=i;if(i===q.answer)quizState.score++;render();return true}
+ case 'quiz-next':{if(quizState.selected===null)return true;if(quizState.index+1>=quizState.questions.length){finishQuiz()}else{quizState.index++;quizState.selected=null}render();window.scrollTo({top:0,behavior:motionScrollBehavior()});return true}
+ case 'quiz-quit':{quizState={...quizState,questions:[],index:0,score:0,selected:null,finished:false,started:false};render();return true}
+ case 'check-new-episodes':{if(typeof loadWeeklyEpisodes==='function')await loadWeeklyEpisodes();if(typeof checkNewEpisodeAlerts==='function')await checkNewEpisodeAlerts(true);else toast('Controllo nuove puntate non disponibile');if(tab==='settings')render();return true}
+ case 'release-ics':downloadReleaseIcs();return true;
  case 'push-enable':{if(typeof enableDevicePush==='function')await enableDevicePush();return true}
  case 'push-disable':{if(typeof disableDevicePush==='function')await disableDevicePush();return true}
  case 'offline-prepare':requestOfflinePrepare(true);toast('Preparazione offline avviata in sottofondo');setTimeout(refreshOfflineStatus,3000);return true;
@@ -1151,6 +1615,7 @@ const ALL_MENU_SECTIONS=[
  ['achievements','Ricompense','Traguardi sbloccabili','chest'],
  ['filler','Filler','Episodi fuori rotta','flag'],
  ['stats','Progressi','Statistiche del viaggio','progress'],
+ ['quiz','Quiz','Domande senza spoiler','spyglass'],
  ['settings','Impostazioni','Aspetto, backup e offline','wheel'],
  ['more','Altro','Tutti i servizi insieme','treasure']
 ];
@@ -1186,7 +1651,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelec
 /* Pacchetto F: navigazione vera con indirizzo hash, indietro/avanti veri,
    ricarica sul posto, aggiornamento su tocco e offline onesto.
    Nessun dato viene eliminato: le rotte vivono solo nell'indirizzo. */
-const ROUTE_SLUGS={path:'rotta',episodes:'episodi',map:'mappa',recover:'recupera',filler:'filler',stats:'progressi',characters:'personaggi',journal:'diario',achievements:'ricompense',settings:'impostazioni',more:'altro'};
+const ROUTE_SLUGS={path:'rotta',episodes:'episodi',map:'mappa',recover:'recupera',filler:'filler',stats:'progressi',characters:'personaggi',journal:'diario',achievements:'ricompense',settings:'impostazioni',more:'altro',quiz:'quiz'};
 const ROUTE_TABS=Object.fromEntries(Object.entries(ROUTE_SLUGS).map(([t,s])=>[s,t]));
 let applyingRoute=false,modalRoute=null,lastRouteHash=null,routeScrollTimer=null;
 function routeParams(pairs){const p=new URLSearchParams();for(const[k,v]of pairs)if(v!==null&&v!==undefined&&v!==''&&v!==false)p.set(k,String(v));const s=p.toString();return s?'?'+s:''}
@@ -1265,7 +1730,7 @@ function applyRoute(route,state={},opts={}){
    characterSort=['saga','name','unlock'].includes(route.params.get('ordine'))?route.params.get('ordine'):'saga';
   }
   render();
-  const names={path:'La tua rotta',episodes:'Guida episodi',map:'Mappa',recover:'Live action',filler:'Filler',stats:'Progressi',characters:'Personaggi',journal:'Diario',achievements:'Ricompense',settings:'Impostazioni',more:'Altre sezioni'};
+  const names={path:'La tua rotta',episodes:'Guida episodi',map:'Mappa',recover:'Live action',filler:'Filler',stats:'Progressi',characters:'Personaggi',journal:'Diario',achievements:'Ricompense',settings:'Impostazioni',more:'Altre sezioni',quiz:'Quiz'};
   document.title=(names[tab]||'Rotta Canonica')+' — Rotta Canonica';
   if(route.detail){modalRoute={kind:'episode',n:route.detail};episodeDetail(route.detail)}
   else if(route.character){
