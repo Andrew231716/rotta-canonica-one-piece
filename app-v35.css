@@ -6238,3 +6238,44 @@ html[data-color-scheme="dark"] .g2-month-bar{background:#0a2739}
 html[data-color-scheme="dark"] .g2-month-bar>span{background:#e9bc66}
 html[data-color-scheme="dark"] .g2-rating-row span:first-child{color:#e9bc66}
 @media (max-width:480px){.g2-saga-path,.g2-stats{padding:14px}.g2-arc-row{align-items:stretch;flex-direction:column}.g2-arc-row .g2-btn{width:100%}.g2-rating-row{grid-template-columns:78px 1fr 32px}}
+
+/* ===== package-g3-v42.css ===== */
+/* Pacchetto G tappa 3: quiz anti-spoiler e promemoria nuovi episodi.
+   Pulsanti grandi per il pollice, chiaro e scuro curati. */
+.g3-btn{min-height:48px}
+.g3-kicker{letter-spacing:.12em;font-size:12px;font-weight:800;opacity:.75}
+.g3-quiz-card{display:grid;gap:14px}
+.g3-choices{display:flex;flex-wrap:wrap;gap:8px}
+.g3-choices .button{flex:1 1 140px}
+.g3-note{font-size:14px;line-height:1.45;opacity:.9}
+.g3-start{width:100%}
+.g3-quiz-meta{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:14px}
+.g3-progress{height:10px;border-radius:999px;background:rgba(11,58,79,.16);overflow:hidden}
+.g3-progress>span{display:block;height:100%;background:#c8462b;border-radius:999px;transition:width .25s ease}
+.g3-question{font-size:20px;line-height:1.35;margin:0}
+.g3-options{display:grid;gap:10px}
+.g3-option{min-height:52px;text-align:left;white-space:normal;line-height:1.35}
+.g3-option.is-correct{background:#1d7a3a!important;color:#fff!important;border-color:#145c2b!important}
+.g3-option.is-wrong{background:#b3261e!important;color:#fff!important;border-color:#7d1a14!important}
+.g3-feedback{display:grid;gap:10px;padding:14px;border-radius:14px;border:1px solid rgba(11,58,79,.25)}
+.g3-feedback.is-correct{background:rgba(29,122,58,.12)}
+.g3-feedback.is-wrong{background:rgba(179,38,30,.10)}
+.g3-feedback p{margin:0;line-height:1.45}
+.g3-actions{display:flex;flex-wrap:wrap;gap:8px}
+.g3-actions .button{flex:1 1 160px}
+.g3-records{display:grid;gap:8px}
+.g3-record-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid rgba(11,58,79,.16)}
+.g3-record-row b{flex:1 1 150px}
+.g3-record-row span{font-size:14px}
+.g3-reminder{display:grid;gap:10px}
+.g3-reminder .row-buttons .button{min-height:48px}
+html[data-color-scheme="dark"] .g3-progress{background:rgba(243,234,219,.18)}
+html[data-color-scheme="dark"] .g3-progress>span{background:#e9bc66}
+html[data-color-scheme="dark"] .g3-feedback{border-color:rgba(243,234,219,.3)}
+html[data-color-scheme="dark"] .g3-feedback.is-correct{background:rgba(46,160,90,.18)}
+html[data-color-scheme="dark"] .g3-feedback.is-wrong{background:rgba(220,90,80,.16)}
+html[data-color-scheme="dark"] .g3-record-row{border-top-color:rgba(243,234,219,.2)}
+@media (max-width:420px){
+ .g3-question{font-size:18px}
+ .g3-choices .button{flex-basis:calc(50% - 4px)}
+}
