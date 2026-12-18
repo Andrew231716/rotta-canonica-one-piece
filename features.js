@@ -14,7 +14,7 @@ return {noteDrafts:validDrafts(x.noteDrafts),favorites:Array.isArray(x.favorites
  characterFavorites:Array.isArray(x.characterFavorites)?x.characterFavorites.filter(id=>typeof id==='string'&&/^[a-z]{2,16}$/.test(id)):[],
  characterFavoriteEdits:x.characterFavoriteEdits&&typeof x.characterFavoriteEdits==='object'?x.characterFavoriteEdits:{},
  notes:x.notes&&typeof x.notes==='object'?x.notes:{},ratings:x.ratings&&typeof x.ratings==='object'?x.ratings:{},watchedAt:x.watchedAt&&typeof x.watchedAt==='object'?x.watchedAt:{},
- spoiler:x.spoiler!==false,reminderDays:Number.isInteger(x.reminderDays)&&x.reminderDays>=0&&x.reminderDays<=30?x.reminderDays:0,
+ spoiler:x.spoiler!==false,spoilerLevel:['none','light','full'].includes(x.spoilerLevel)?x.spoilerLevel:(x.spoiler===false?'full':'none'),reminderDays:Number.isInteger(x.reminderDays)&&x.reminderDays>=0&&x.reminderDays<=30?x.reminderDays:0,
  notifyNewEpisodes:x.notifyNewEpisodes!==false,
  lastNotifiedEpisode:Number.isInteger(x.lastNotifiedEpisode)&&x.lastNotifiedEpisode>=0?x.lastNotifiedEpisode:1155,
  pushEnabled:!!x.pushEnabled,
@@ -27,7 +27,7 @@ return {noteDrafts:validDrafts(x.noteDrafts),favorites:Array.isArray(x.favorites
  hideCompleted:!!x.hideCompleted,watchEdits:x.watchEdits&&typeof x.watchEdits==='object'?x.watchEdits:{},favoriteEdits:x.favoriteEdits&&typeof x.favoriteEdits==='object'?x.favoriteEdits:{},noteEdits:x.noteEdits&&typeof x.noteEdits==='object'?x.noteEdits:{},ratingEdits:x.ratingEdits&&typeof x.ratingEdits==='object'?x.ratingEdits:{},settingsUpdatedAt:Number(x.settingsUpdatedAt)||0,catalogOverride:x.catalogOverride&&typeof x.catalogOverride==='object'?x.catalogOverride:{},
  seenAchievements:Array.isArray(x.seenAchievements)?x.seenAchievements.filter(id=>typeof id==='string'&&/^[a-z][a-z0-9-]{0,40}$/.test(id)).slice(0,80):null}
 }
-let extra=loadExtra();
+let extra=loadExtra();extra.spoiler=extra.spoilerLevel!=='full';
 function writeLocal(key,value){
  try{localStorage.setItem(key,JSON.stringify(value));failedWrites.delete(key)}
  catch{failedWrites.add(key)}
@@ -90,10 +90,10 @@ function characterSaga(c){
 }
 function characterOrg(c){return c.org||(c.group?'Incontri':'Ciurma di Cappello di Paglia')}
 function characterAliasThreshold(c){return Number.isInteger(c.aliasUnlock)?c.aliasUnlock:c.unlock}
-function characterAliasReady(c){return !blocked(c.unlock)&&!!c.alias&&!blocked(characterAliasThreshold(c))}
+function characterAliasReady(c){return !characterDetailBlocked(c)&&!!c.alias&&!detailBlocked(characterAliasThreshold(c))}
 function characterAliasLabel(c){return characterAliasReady(c)?c.alias:c.role}
-function characterCollected(c){return !blocked(c.unlock)&&(extra.characterFavorites||[]).includes(c.id)}
-function characterIsNew(c){return !blocked(c.unlock)&&!wantedSeen.has(c.id)&&!characterCollected(c)}
+function characterCollected(c){return !characterBlocked(c)&&(extra.characterFavorites||[]).includes(c.id)}
+function characterIsNew(c){return !characterBlocked(c)&&!wantedSeen.has(c.id)&&!characterCollected(c)}
 function wantedPosterSrc(c){return '/assets/character-scenes/'+c.id+'.webp'}
 function sortedCharacters(){
  const list=CHARACTERS.slice();
@@ -115,8 +115,33 @@ const ACHIEVEMENTS=[
  {id:'threenotes',title:'Diario di bordo',detail:'Scrivi tre note personali.',icon:'map',test:()=>Object.values(extra.notes).filter(x=>String(x).trim()).length>=3}
 ];
 function spoilerHorizon(){return Math.max(Math.min(start,BASE_MAX),...watched,0)}
-function blocked(n){return extra.spoiler&&n>spoilerHorizon()}
+/* Pacchetto D: anti-spoiler a 3 livelli.
+   none (Nessuno) = niente spoiler: titoli, nomi e dettagli futuri nascosti.
+   light (Leggero) = titoli e nomi visibili, sinossi/dettagli futuri nascosti.
+   full (Completi) = tutto visibile.
+   Predefinito prudente: none. La vecchia impostazione on/off viene migrata
+   senza perdere dati; extra.spoiler resta sincronizzato per backup/cloud. */
+const SPOILER_LEVELS={none:'Nessuno',light:'Leggero',full:'Completi'};
+function spoilerLevel(){return ['none','light','full'].includes(extra.spoilerLevel)?extra.spoilerLevel:(extra.spoiler===false?'full':'none')}
+function setSpoilerLevel(level){
+ if(!SPOILER_LEVELS[level])return;
+ extra.spoilerLevel=level;extra.spoiler=level!=='full';
+ extra.settingsUpdatedAt=Date.now();saveExtra();render();
+ toast('Protezione spoiler: '+SPOILER_LEVELS[level]);
+}
+const revealedSpoilers=new Set();
+function spoilerRevealed(key){return revealedSpoilers.has(key)}
+function blocked(n){return spoilerLevel()==='none'&&n>spoilerHorizon()&&!revealedSpoilers.has('ep:'+n)}
+function detailBlocked(n){return spoilerLevel()!=='full'&&n>spoilerHorizon()&&!revealedSpoilers.has('ep:'+n)}
+function sagaBlocked(first){return spoilerLevel()==='none'&&first>spoilerHorizon()&&!revealedSpoilers.has('saga:'+first)}
+function characterBlocked(c){return spoilerLevel()==='none'&&c.unlock>spoilerHorizon()&&!revealedSpoilers.has('char:'+c.id)}
+function characterDetailBlocked(c){return spoilerLevel()!=='full'&&c.unlock>spoilerHorizon()&&!revealedSpoilers.has('char:'+c.id)}
 function spoilerName(n,s){return blocked(n)?'Isola inesplorata':s}
+function spoilerLevelMarkup(){
+ const level=spoilerLevel();
+ const desc={none:'Niente spoiler: titoli, nomi di saghe e personaggi e dettagli oltre il tuo punto sono nascosti.',light:'Titoli e nomi visibili, ma sinossi e dettagli oltre il tuo punto restano nascosti.',full:'Tutto visibile, anche oltre il tuo punto della rotta.'}[level];
+ return `<div class="spoiler-levels" role="group" aria-label="Livello di protezione spoiler">${Object.entries(SPOILER_LEVELS).map(([value,label])=>`<button type="button" class="button small ${level===value?'primary':'secondary'}" data-action="spoiler-level" data-level="${value}" aria-pressed="${level===value}">${label}</button>`).join('')}</div><small>${desc} Tocca «Mostra comunque» su un singolo elemento per rivelarlo senza cambiare livello. Limite onesto: le illustrazioni delle saghe già raggiunte e i nomi che hai scritto nelle tue note restano visibili.</small>`;
+}
 function episodeArc(n){return arcData.find(a=>n>=a[1]&&n<=a[2])||['Nuove uscite · saga finale',n,n,'Saga finale']}
 function episodeStatus(n){if(n>BASE_MAX)return releaseByNumber(n)?.classification||'unverified';return filler.has(n)?'filler':MIXED_REVIEW_SET.has(n)?'mixed':'canon'}
 function usableEpisodeTitle(value,n){
@@ -126,7 +151,7 @@ function usableEpisodeTitle(value,n){
 }
 function epInfo(n){const arc=episodeArc(n),edit=extra.catalogOverride[n]||{},base=catalog[n]||{},released=n>BASE_MAX?releaseByNumber(n):null;
  const summary=edit.summary||base.summary||released?.summary||null,chapter=edit.chapter||base.chapter||released?.chapter||null;
- return {n,title:usableEpisodeTitle(edit.title||base.title||released?.title,n),arc:arc[0],saga:arc[3],chapter,chapterDetails:base.chapterDetails||released?.chapterDetails||[],chapterStatus:base.chapterStatus||released?.chapterStatus||null,duration:edit.duration||base.duration||released?.duration||null,summary,summaryStatus:base.summaryStatus||released?.summaryStatus||null,summaryLanguage:base.summaryLanguage||released?.summaryLanguage||null,source:base.source||released?.source||null,titleSource:base.titleSource||released?.titleSource||null,summarySource:base.summarySource||released?.summarySource||null,chapterSource:base.chapterSource||released?.chapterSource||null,editorialSource:base.editorialSource||released?.editorialSource||edit.source||null,verifiedAt:base.verifiedAt||released?.verifiedAt||null,status:episodeStatus(n),aired:released?.aired||null,editoriallyReviewed:!!(base.editorialSource?.url||base.summarySource?.url||base.chapterSource?.url||released?.summarySource?.url||released?.chapterSource?.url||edit.source?.url)};
+ return {n,title:usableEpisodeTitle(edit.title||base.title||released?.title,n),arc:arc[0],saga:arc[3],chapter,chapterDetails:base.chapterDetails||released?.chapterDetails||[],chapterStatus:base.chapterStatus||released?.chapterStatus||null,duration:edit.duration||base.duration||released?.duration||null,summary,summaryStatus:base.summaryStatus||released?.summaryStatus||null,summaryLanguage:base.summaryLanguage||released?.summaryLanguage||null,source:base.source||released?.source||null,titleSource:base.titleSource||released?.titleSource||null,summarySource:base.summarySource||released?.summarySource||null,chapterSource:base.chapterSource||released?.chapterSource||null,editorialSource:base.editorialSource||released?.editorialSource||edit.source||null,verifiedAt:base.verifiedAt||released?.verifiedAt||null,status:episodeStatus(n),aired:base.aired||released?.aired||null,editoriallyReviewed:!!(base.editorialSource?.url||base.summarySource?.url||base.chapterSource?.url||released?.summarySource?.url||released?.chapterSource?.url||edit.source?.url)};
 }
 function epStatusLabel(s){return s==='filler'?'Filler':s==='mixed'?'Misto':s==='unverified'?'Da verificare':'Nel percorso'}
 function sectionHeader(title,description){return `<div class="section-header"><div><h2>${title}</h2><p>${description}</p></div></div>`}
@@ -141,13 +166,13 @@ function episodeView(){let items=availableEpisodeNumbers(),query=episodeQuery.to
  if(episodeFilter==='watched')items=items.filter(n=>watched.has(n));
  if(episodeFilter==='favorites')items=items.filter(n=>extra.favorites.includes(n));
  if(episodeSaga!=='all'){const g=SAGA_GROUPS.find(g=>g.name===episodeSaga);if(g)items=items.filter(n=>n>=g.first&&(n<=g.last||(g.name==='Saga finale'&&n>BASE_MAX)))}
- if(query)items=items.filter(n=>{const ep=epInfo(n);return /^\d+$/.test(query)?n===Number(query):String(n).includes(query)||ep.arc.toLowerCase().includes(query)||ep.saga.toLowerCase().includes(query)||ep.title.toLowerCase().includes(query)||String(ep.chapter||'').toLowerCase().includes(query)});
+ if(query)items=items.filter(n=>{if(blocked(n))return String(n)===query;const ep=epInfo(n);return /^\d+$/.test(query)?n===Number(query):String(n).includes(query)||ep.arc.toLowerCase().includes(query)||ep.saga.toLowerCase().includes(query)||ep.title.toLowerCase().includes(query)||String(ep.chapter||'').toLowerCase().includes(query)});
  const count=items.length,shown=items.slice(0,episodePage*PAGE_SIZE),next=getNext();
  return `${watchSessionPanel()}<div class="section-shell">${sectionHeader('Guida agli episodi','Cerca per numero o arco. I titoli e i capitoli compaiono solo quando sono stati verificati nel catalogo.')}
  <div class="episode-jump"><label for="jump-episode">Vai all’episodio</label><input id="jump-episode" type="number" min="1" max="${MAX}" placeholder="es. 92" inputmode="numeric"><button class="button small primary" data-action="jump-episode">Apri</button><button class="button small secondary" data-action="filter-unwatched">Solo da vedere</button></div>
  <div class="episode-filters"><label class="search-box">${icon('search')}<input id="episode-search" type="search" autocomplete="off" placeholder="Numero, titolo o arco…" value="${cleanText(episodeQuery)}"></label>
  <label>Tipo<select id="episode-filter"><option value="canon" ${episodeFilter==='canon'?'selected':''}>Percorso senza filler</option><option value="all" ${episodeFilter==='all'?'selected':''}>Tutti</option><option value="filler" ${episodeFilter==='filler'?'selected':''}>Filler</option><option value="mixed" ${episodeFilter==='mixed'?'selected':''}>Misti</option><option value="unverified" ${episodeFilter==='unverified'?'selected':''}>Uscite da verificare</option><option value="unwatched" ${episodeFilter==='unwatched'?'selected':''}>Da vedere</option><option value="watched" ${episodeFilter==='watched'?'selected':''}>Già visti</option><option value="favorites" ${episodeFilter==='favorites'?'selected':''}>Preferiti</option></select></label>
- <label>Saga<select id="episode-saga"><option value="all">Tutte le saghe</option>${SAGA_GROUPS.map(g=>`<option value="${cleanText(g.name)}" ${episodeSaga===g.name?'selected':''}>${cleanText(g.name)}</option>`).join('')}</select></label></div>
+ <label>Saga<select id="episode-saga"><option value="all">Tutte le saghe</option>${SAGA_GROUPS.map(g=>`<option value="${cleanText(g.name)}" ${episodeSaga===g.name?'selected':''}>${sagaBlocked(g.first)?'Isola inesplorata (ep. '+g.first+'–'+g.last+')':cleanText(g.name)}</option>`).join('')}</select></label></div>
  <div class="episode-bulk" aria-label="Segna più episodi">
   <div class="episode-bulk-range">
    <b>Segna un blocco</b>
@@ -176,7 +201,7 @@ function episodeListItem(n){const x=epInfo(n),lock=blocked(n),fave=extra.favorit
  const selectBtn=episodeSelectMode
   ?`<button class="ep-select-check ${selected?'is-on':''}" type="button" data-action="episode-select-one" data-ep="${n}" aria-pressed="${selected}" aria-label="${selected?'Deseleziona':'Seleziona'} episodio ${n}" ${markable?'':'disabled'}>${selected?'☑':'☐'}</button>`
   :'';
- return `<article class="ep-list-item ${done?'is-done':''} ${status==='filler'?'is-filler':''} ${selected?'is-selected':''}">${selectBtn}<div class="ep-list-num">${n}</div><div class="ep-list-copy"><b>${titleLabel}</b><span>${lock?'Contenuti protetti':cleanText(x.arc)} · <span class="ep-tag ${status}">${epStatusLabel(status)}</span>${!lock&&x.chapter?` · Cap. ${cleanText(x.chapter)}`:''}${(!x.title||x.title===`Episodio ${n}`)?` · <em class="ep-missing">titolo da catalogare</em>`:''}</span></div><div class="ep-list-actions"><button class="icon-action ${fave?'selected':''}" aria-label="${fave?'Rimuovi dai':'Aggiungi ai'} preferiti episodio ${n}" data-action="favorite" data-ep="${n}">★</button><button class="icon-action ${done?'selected':''}" aria-label="${done?'Segna da vedere':'Segna visto'} episodio ${n}" data-action="episode" data-ep="${n}" ${!markable||episodeSelectMode?'disabled title="'+(episodeSelectMode?'Usa la selezione multipla':'Non inserito nel percorso verificato')+'"':''}>${done?'✓':'○'}</button>${episodeSelectMode?'':`<button class="mini-detail" data-action="detail" data-ep="${n}" aria-label="Apri scheda episodio ${n}">Scheda ›</button>`}${!episodeSelectMode&&markable?`<button class="mini-detail ep-until" data-action="bulk-mark-until" data-ep="${n}" aria-label="Segna visti fino all’episodio ${n}">Fino a qui</button>`:''}</div></article>`}
+ return `<article class="ep-list-item ${done?'is-done':''} ${status==='filler'?'is-filler':''} ${selected?'is-selected':''}">${selectBtn}<div class="ep-list-num">${n}</div><div class="ep-list-copy"><b>${titleLabel}</b><span>${lock?'Contenuti protetti':cleanText(x.arc)} · <span class="ep-tag ${status}">${epStatusLabel(status)}</span>${!detailBlocked(n)&&x.chapter?` · Cap. ${cleanText(x.chapter)}`:''}${(!x.title||x.title===`Episodio ${n}`)?` · <em class="ep-missing">titolo da catalogare</em>`:''}</span></div><div class="ep-list-actions"><button class="icon-action ${fave?'selected':''}" aria-label="${fave?'Rimuovi dai':'Aggiungi ai'} preferiti episodio ${n}" data-action="favorite" data-ep="${n}">★</button><button class="icon-action ${done?'selected':''}" aria-label="${done?'Segna da vedere':'Segna visto'} episodio ${n}" data-action="episode" data-ep="${n}" ${!markable||episodeSelectMode?'disabled title="'+(episodeSelectMode?'Usa la selezione multipla':'Non inserito nel percorso verificato')+'"':''}>${done?'✓':'○'}</button>${!episodeSelectMode&&detailBlocked(n)?`<button class="mini-detail spoiler-reveal" data-action="spoiler-reveal" data-reveal="ep:${n}">Mostra comunque</button>`:''}${episodeSelectMode?'':`<button class="mini-detail" data-action="detail" data-ep="${n}" aria-label="Apri scheda episodio ${n}">Scheda ›</button>`}${!episodeSelectMode&&markable?`<button class="mini-detail ep-until" data-action="bulk-mark-until" data-ep="${n}" aria-label="Segna visti fino all’episodio ${n}">Fino a qui</button>`:''}</div></article>`}
 function legalWatchMarkup(n){
  const links=[
   ['Crunchyroll','https://www.crunchyroll.com/it/search?q=One%20Piece'],
@@ -186,15 +211,15 @@ function legalWatchMarkup(n){
  return `<section class="legal-watch" aria-label="Guarda legalmente episodio ${n}"><b>▶ Guarda legalmente</b><p>Apri una piattaforma ufficiale e cerca l’episodio ${n}. La disponibilità può cambiare per piattaforma e Paese; JustWatch ti mostra dove è disponibile in Italia.</p><div class="legal-watch-links">${links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Guarda One Piece episodio ${n} su ${label} (si apre in una nuova scheda)">${label} ↗</a>`).join('')}</div></section>`;
 }
 function episodeDetail(n){const request=++detailRequest;if(n<=BASE_MAX&&!catalogDetailsLoaded)ensureCatalogDetails().then(ok=>{if(ok&&request===detailRequest&&document.querySelector('.episode-detail'))episodeDetail(n)});
- const x=epInfo(n),lock=blocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
- const defaultP=lock?'Questa informazione è nascosta dalla modalità antispoiler.':x.summary||(n<=BASE_MAX&&!catalogDetailsLoaded?'Carico la sinossi e le fonti…':(x.summaryStatus==='missing-source-section'?'La scheda italiana non riporta una sinossi disponibile.':'Sinossi non ancora verificata nel catalogo. Puoi registrare qui le tue note personali.'));
- const chapterLabel=lock?'Nascosto':x.chapter?cleanText(x.chapter):x.chapterStatus==='no-manga-mapping'?'Nessun capitolo manga mappato':'Da verificare';
+ const x=epInfo(n),lock=blocked(n),detailLock=detailBlocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
+ const defaultP=detailLock?'Sinossi nascosta dalla protezione spoiler («'+SPOILER_LEVELS[spoilerLevel()]+'»). Tocca «Mostra comunque» per vedere solo questo episodio.':x.summary||(n<=BASE_MAX&&!catalogDetailsLoaded?'Carico la sinossi e le fonti…':(x.summaryStatus==='missing-source-section'?'La scheda italiana non riporta una sinossi disponibile.':'Sinossi non ancora verificata nel catalogo. Puoi registrare qui le tue note personali.'));
+ const chapterLabel=detailLock?'Nascosto':x.chapter?cleanText(x.chapter):x.chapterStatus==='no-manga-mapping'?'Nessun capitolo manga mappato':'Da verificare';
  const safeSourceUrl=url=>/^https:\/\/(?:onepiece\.fandom\.com|myanimelist\.net|www\.crunchyroll\.com)\/[^\s]+$/i.test(String(url||''));
- const sourceLinks=[['Titolo',x.source],['Sinossi',x.summarySource],['Capitoli',x.chapterSource]].filter(([,source])=>!lock&&safeSourceUrl(source?.url));
+ const sourceLinks=[['Titolo',x.source],['Sinossi',x.summarySource],['Capitoli',x.chapterSource]].filter(([,source])=>!detailLock&&safeSourceUrl(source?.url));
  const sourceMarkup=sourceLinks.length?`<div class="episode-source-links">${sourceLinks.map(([label,source])=>`<a href="${cleanText(source.url)}" target="_blank" rel="noopener noreferrer">${label} · ${cleanText(source.provider||'Fonte')}</a>`).join('')}</div>`:'';
- const chapterItems=!lock&&Array.isArray(x.chapterDetails)?x.chapterDetails.slice(0,12).map(item=>{const label=`Cap. ${item.chapter}${item.pages?` · pp. ${cleanText(item.pages)}`:''}`;return safeSourceUrl(item.url)?`<a href="${cleanText(item.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`:`<span>${label}</span>`}).join(''):'';
+ const chapterItems=!detailLock&&Array.isArray(x.chapterDetails)?x.chapterDetails.slice(0,12).map(item=>{const label=`Cap. ${item.chapter}${item.pages?` · pp. ${cleanText(item.pages)}`:''}`;return safeSourceUrl(item.url)?`<a href="${cleanText(item.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`:`<span>${label}</span>`}).join(''):'';
  modal(`<div class="episode-detail"><span class="eyebrow">SCHEDA DELL’EPISODIO</span><h3>${lock?'Episodio '+n:cleanText(x.title)}</h3><div class="detail-sub">Episodio ${n} · ${lock?'Saga nascosta':cleanText(x.arc)}</div><span class="ep-tag ${x.status}">${epStatusLabel(x.status)}</span><p>${cleanText(defaultP)}</p>
- <div class="detail-source">Capitoli manga: <b>${chapterLabel}</b> · Durata: <b>${x.duration?cleanText(x.duration):'Da verificare'}</b> · ${x.source?'Fonte titolo: '+cleanText(x.source.provider||'Catalogo terzo'):'Metadati del titolo da verificare.'}</div>
+ ${detailLock?`<button class="button secondary small spoiler-reveal" data-action="spoiler-reveal" data-reveal="ep:${n}">Mostra comunque questo episodio</button>`:''}<div class="detail-source">Capitoli manga: <b>${chapterLabel}</b> · Durata: <b>${x.duration?cleanText(x.duration):'Da verificare'}</b>${!detailLock&&x.aired?' · Uscita in Giappone: <b>'+cleanText(x.aired)+'</b>':''} · ${x.source?'Fonte titolo: '+cleanText(x.source.provider||'Catalogo terzo'):'Metadati del titolo da verificare.'}</div>
  ${chapterItems?`<div class="chapter-details"><b>Pagine adattate nel manga</b><div>${chapterItems}</div></div>`:''}${sourceMarkup}
  ${legalWatchMarkup(n)}
  <div class="detail-actions"><button class="button small ${done?'secondary':'primary'}" data-action="detail-watch" data-ep="${n}" ${x.status==='filler'||x.status==='unverified'?'disabled':''}>${done?'✓ Già visto · annulla':'✓ Segna come visto'}</button>${x.status==='filler'||x.status==='unverified'?'':`<button class="button primary small" data-action="detail-watch-continue" data-ep="${n}">${done?'Continua al successivo':'Segna visto e continua'}</button><button class="button secondary small" data-action="bulk-mark-until" data-ep="${n}">Segna tutti fino a qui</button>`}<button class="button secondary small" data-action="favorite" data-ep="${n}">${fav?'★ Nei preferiti':'☆ Preferito'}</button></div>
@@ -227,18 +252,18 @@ function sagaStatusLabel(status){
 function resolveSelectedMap(horizon,next){
  if(selectedMapFirst!=null){
   const g=SAGA_GROUPS.find(s=>s.first===selectedMapFirst);
-  if(g&&!(extra.spoiler&&g.first>horizon))return g.first;
+  if(g&&!sagaBlocked(g.first))return g.first;
  }
  if(next){
   const current=SAGA_GROUPS.find(s=>next>=s.first&&next<=s.last);
-  if(current&&!(extra.spoiler&&current.first>horizon))return current.first;
+  if(current&&!sagaBlocked(current.first))return current.first;
  }
- const firstOpen=SAGA_GROUPS.find(s=>!(extra.spoiler&&s.first>horizon));
+ const firstOpen=SAGA_GROUPS.find(s=>!sagaBlocked(s.first));
  return firstOpen?firstOpen.first:null;
 }
 function atlasPanelMarkup(g,horizon,next){
  if(!g)return `<aside class="gl-atlas-panel" id="atlas-panel" aria-live="polite"><div class="gl-atlas-panel-empty">${art('compass','gl-atlas-panel-art')}<b>Scegli un’isola</b><p>Tocca una tappa sulla Rotta Maggiore per aprire il diario di navigazione.</p></div></aside>`;
- const lock=extra.spoiler&&g.first>horizon;
+ const lock=sagaBlocked(g.first);
  const {done,total,pct}=sagaProgress(g);
  const here=!!next&&next>=g.first&&next<=g.last;
  const status=lock?'locked':sagaStatus(g,pct,here);
@@ -255,7 +280,7 @@ function atlasPanelMarkup(g,horizon,next){
    <div class="gl-atlas-meta"><span>${meta}</span>${lock?'':`<span class="gl-atlas-status is-${status}">${sagaStatusLabel(status)}</span>`}</div>
    ${lock?'':`<div class="gl-atlas-track" aria-hidden="true"><i style="width:${pct}%"></i></div>`}
    <div class="gl-atlas-panel-actions">
-    ${lock?`<button class="button secondary small" disabled>Ancora nascosta</button>`:`<button class="button primary small" data-action="map-open-episodes" data-first="${g.first}">${art('episode','button-art')} Apri episodi</button>
+    ${lock?`<button class="button secondary small spoiler-reveal" data-action="spoiler-reveal" data-reveal="saga:${g.first}">Mostra comunque questa isola</button>`:`<button class="button primary small" data-action="map-open-episodes" data-first="${g.first}">${art('episode','button-art')} Apri episodi</button>
     <button class="button secondary small" data-action="map-open-arc" data-first="${g.first}">${art('route','button-art')} ${nextInSaga?`Continua · ep. ${nextInSaga}`:'Apri sulla rotta'}</button>`}
    </div>
   </div>
@@ -264,7 +289,7 @@ function atlasPanelMarkup(g,horizon,next){
 function newMapStop(){
  const recent=weeklyEpisodes.filter(confirmedForRoute);if(!recent.length)return '';
  const remaining=recent.filter(e=>!watched.has(e.number)).length;
- const locked=extra.spoiler&&recent[0].number>spoilerHorizon();
+ const locked=blocked(recent[0].number);
  return `<button class="map-stop map-stop-new gl-atlas-latest ${locked?'fogged':''}" data-action="open-latest" ${locked?'disabled aria-disabled="true"':''} aria-label="${locked?'Rotta ancora inesplorata':'Nuove uscite con fonte editoriale'}">
    <span class="map-stop-number">★</span><img src="/assets/route-6.webp" alt="" loading="lazy" decoding="async"><span class="map-stop-body"><b>${locked?'Rotta inesplorata':'Nuove uscite documentate'}</b><small>${recent.length} nuove puntate · ${remaining} da guardare</small><span class="mini-track"><i style="width:${recent.length?(recent.length-remaining)/recent.length*100:0}%"></i></span></span>
   </button>`;
@@ -275,7 +300,7 @@ function mapView(){
  const selected=SAGA_GROUPS.find(g=>g.first===selectedMapFirst)||null;
  const islands=SAGA_GROUPS.map((g,i)=>{
   const {done,total,pct}=sagaProgress(g);
-  const lock=extra.spoiler&&g.first>horizon;
+  const lock=sagaBlocked(g.first);
   const here=!!next&&next>=g.first&&next<=g.last;
   const status=lock?'locked':sagaStatus(g,pct,here);
   const selectedCls=selectedMapFirst===g.first?'is-selected':'';
@@ -303,7 +328,7 @@ function mapView(){
    </div>
    ${atlasPanelMarkup(selected,horizon,next)}
   </div>
-  <div class="gl-atlas-rail" aria-label="Elenco tappe">${SAGA_GROUPS.map((g,i)=>{const lock=extra.spoiler&&g.first>horizon;const here=!!next&&next>=g.first&&next<=g.last;const {pct}=sagaProgress(g);return `<button type="button" class="gl-atlas-rail-item ${selectedMapFirst===g.first?'is-selected':''} ${lock?'fogged':''} ${here?'you-are-here':''}" data-action="map-select" data-first="${g.first}" ${lock?'aria-disabled="true"':''}>${here?'◎':String(i+1).padStart(2,'0')} <span>${lock?'Isola inesplorata':cleanText(g.name)}</span> <em>${lock?'?':pct+'%'}</em></button>`}).join('')}${newMapStop()}</div>
+  <div class="gl-atlas-rail" aria-label="Elenco tappe">${SAGA_GROUPS.map((g,i)=>{const lock=sagaBlocked(g.first);const here=!!next&&next>=g.first&&next<=g.last;const {pct}=sagaProgress(g);return `<button type="button" class="gl-atlas-rail-item ${selectedMapFirst===g.first?'is-selected':''} ${lock?'fogged':''} ${here?'you-are-here':''}" data-action="map-select" data-first="${g.first}" ${lock?'aria-disabled="true"':''}>${here?'◎':String(i+1).padStart(2,'0')} <span>${lock?'Isola inesplorata':cleanText(g.name)}</span> <em>${lock?'?':pct+'%'}</em></button>`}).join('')}${newMapStop()}</div>
   <div class="map-bottom gl-atlas-footnote">${art('spyglass')} <span>Atlante tematico della Rotta Maggiore: non è una cartografia ufficiale del mondo di One Piece.</span></div>
  </div>
  </div>`;
@@ -320,7 +345,7 @@ function characterPortrait(c,locked=false,large=false){
 let characterQuery='',characterFilter='all';
 function toggleCharacterFavorite(id){
  const c=CHARACTERS.find(p=>p.id===id);
- if(!c||blocked(c.unlock))return false;
+ if(!c||characterBlocked(c))return false;
  const old=new Set(extra.characterFavorites||[]);
  if(old.has(id))old.delete(id);else old.add(id);
  extra.characterFavorites=[...old];
@@ -346,7 +371,7 @@ function applyCharacterFilters(){
  const empty=area.querySelector('.character-no-results');if(empty)empty.hidden=visible>0;
 }
 function wantedPosterMarkup(c,i){
- const locked=blocked(c.unlock);
+ const locked=characterBlocked(c);
  const collected=characterCollected(c);
  const isNew=characterIsNew(c);
  const saga=characterSaga(c);
@@ -372,6 +397,7 @@ function wantedPosterMarkup(c,i){
     <span class="wanted-stamp is-locked">${stamp}</span>
    </span>
   </button>
+  <button type="button" class="spoiler-reveal wanted-reveal" data-action="spoiler-reveal" data-reveal="char:${c.id}">Mostra comunque</button>
  </article>`;
  }
  return `<article class="wanted-poster ${collected?'is-collected':''} ${isNew?'is-new':''}" data-id="${c.id}" data-group="${group}" data-locked="false" data-search="${cleanText(searchable)}" data-unlock="${c.unlock}">
@@ -390,7 +416,7 @@ function wantedPosterMarkup(c,i){
  </article>`;
 }
 function characterView(){
- const discovered=CHARACTERS.filter(c=>!blocked(c.unlock)).length;
+ const discovered=CHARACTERS.filter(c=>!characterBlocked(c)).length;
  const lockedCount=CHARACTERS.length-discovered;
  const collectedCount=CHARACTERS.filter(characterCollected).length;
  const pct=CHARACTERS.length?Math.round(discovered/CHARACTERS.length*100):0;
@@ -411,7 +437,7 @@ function characterView(){
    <label class="character-filter-label"><span>Ordina</span><select id="character-sort" aria-label="Ordina manifesti"><option value="saga" ${characterSort==='saga'?'selected':''}>Saga / sblocco</option><option value="name" ${characterSort==='name'?'selected':''}>Nome</option><option value="unlock" ${characterSort==='unlock'?'selected':''}>Episodio soglia</option></select></label>
   </div>
  </div>
- <div class="character-utility"><span id="character-match-count">${CHARACTERS.length} manifesti trovati</span><div class="character-spoiler"><span>${icon('shield')} Antispoiler <b>${extra.spoiler?'attivo':'disattivato'}</b></span><button type="button" data-action="spoiler-toggle">${extra.spoiler?'Mostra tutti':'Proteggi'}</button></div></div>
+ <div class="character-utility"><span id="character-match-count">${CHARACTERS.length} manifesti trovati</span><div class="character-spoiler"><span>${icon('shield')} Spoiler: <b>${SPOILER_LEVELS[spoilerLevel()]}</b></span>${spoilerLevelMarkup()}</div></div>
  <div class="wanted-board character-grid">${ordered.map(c=>wantedPosterMarkup(c,CHARACTERS.indexOf(c))).join('')}</div>
  <div class="character-no-results" hidden><img src="/assets/ui-spyglass.webp" alt=""><strong>Nessun manifesto trovato</strong><p>Prova un nome diverso o modifica il filtro. La ricerca non rivela schede ancora sigillate.</p></div>
  <p class="character-source-note">Manifesti tematici fan-made. L’antispoiler nasconde nome, alias, ritratto e dettagli finché non raggiungi la soglia di episodio.</p>
@@ -419,7 +445,7 @@ function characterView(){
 }
 function characterDetail(i){
  const c=CHARACTERS[i];if(!c)return;
- if(blocked(c.unlock)){toast('Manifesto ancora sigillato. Avanza sulla Rotta Maggiore o disattiva la protezione spoiler.');return;}
+ if(characterBlocked(c)){toast('Manifesto ancora sigillato. Avanza sulla Rotta Maggiore o usa «Mostra comunque».');return;}
  wantedSeen.add(c.id);
  const saga=characterSaga(c);
  const collected=characterCollected(c);
@@ -435,7 +461,7 @@ function characterDetail(i){
    <span class="eyebrow">DOSSIER DELLA MARINA</span>
    <h3>${cleanText(c.name)}</h3>
    <span class="detail-role">${cleanText(characterAliasLabel(c))}</span>
-   <p>${cleanText(c.profile)}</p>
+   ${characterDetailBlocked(c)?`<p>Profilo nascosto dalla protezione spoiler («${SPOILER_LEVELS[spoilerLevel()]}»).</p><button class="button secondary small spoiler-reveal" data-action="spoiler-reveal" data-reveal="char:${c.id}">Mostra comunque questo personaggio</button>`:`<p>${cleanText(c.profile)}</p>`}
    <div class="detail-facts wanted-facts">
     <span>Ruolo</span><b>${cleanText(c.role)}</b>
     ${aliasShown?`<span>Epiteto</span><b>${cleanText(c.alias)}</b>`:''}
@@ -516,7 +542,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
    </div>
    <div class="appearance-footer"><span>Puoi combinare liberamente stili, simboli e colori.</span><button class="button secondary small" data-action="visual-reset">Ripristina la grafica anime</button></div>
  </section>
- <section class="paper-panel"><h3>${art('compass')} Navigazione</h3><div class="setting-item"><div><b>Protezione spoiler</b><small>Stato: <strong>${extra.spoiler?'attiva':'disattivata'}</strong>. Nasconde saghe e personaggi non ancora raggiunti.</small></div><button class="button small secondary" data-action="spoiler-toggle" aria-pressed="${extra.spoiler}">${extra.spoiler?'Disattiva protezione':'Attiva protezione'}</button></div>
+ <section class="paper-panel"><h3>${art('compass')} Navigazione</h3><div class="setting-item spoiler-setting"><div><b>Protezione spoiler</b>${spoilerLevelMarkup()}</div></div>
 
  <div class="setting-item"><div><b>Nascondi saghe completate</b><small>Nella Home puoi tenere solo le tappe ancora da finire.</small></div><button class="button small secondary" data-action="hide-completed" aria-pressed="${!!extra.hideCompleted}">${extra.hideCompleted?'Mostra tutte':'Nascondi completate'}</button></div>
  <div class="setting-item"><div><b>Riprendi dal numero</b><small>Non modifica gli episodi già segnati come visti.</small></div><button class="button small secondary" data-action="change-start">Ep. ${start}</button></div></section>
@@ -536,7 +562,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
  <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
 function moreStats(){return `<div class="paper-panel extras-quick"><div><h3>Il viaggio continua</h3><p>${extra.favorites.length} episodi preferiti · ${notesSummary().length} note · ${ACHIEVEMENTS.filter(a=>a.test()).length} ricompense.</p></div><div class="row-buttons"><button class="button small secondary" data-tab="journal">Diario</button><button class="button small secondary" data-tab="achievements">Ricompense</button><button class="button small secondary" data-tab="settings">Impostazioni</button></div></div>`}
-async function loadCatalog(){try{const r=await fetch('/data/episodes-index.json');if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={title:typeof e.title==='string'&&e.title.trim()?e.title:null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,hasSummary:e.hasSummary?1:0,summaryStatus:e.summaryStatus||null,summary:null,chapterDetails:[],source:null,titleSource:null,summarySource:null,chapterSource:null,editorialSource:null,verifiedAt:null,summaryLanguage:null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
+async function loadCatalog(){try{const r=await fetch('/data/episodes-index.json');if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={title:typeof e.title==='string'&&e.title.trim()?e.title:null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,aired:typeof e.aired==='string'?e.aired:null,hasSummary:e.hasSummary?1:0,summaryStatus:e.summaryStatus||null,summary:null,chapterDetails:[],source:null,titleSource:null,summarySource:null,chapterSource:null,editorialSource:null,verifiedAt:null,summaryLanguage:null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
 function ensureCatalogDetails(){if(catalogDetailsLoaded)return Promise.resolve(true);if(catalogDetailsPromise)return catalogDetailsPromise;catalogDetailsPromise=(async()=>{try{const r=await fetch('/data/episodes-details.json');if(!r.ok)throw Error('details unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid details');for(const e of d.episodes){const base=catalog[e.n];if(!base)continue;base.summary=typeof e.summary==='string'?e.summary:null;base.summaryLanguage=e.summaryLanguage||null;base.chapterDetails=Array.isArray(e.chapterDetails)?e.chapterDetails:[];base.source=e.source||null;base.titleSource=e.titleSource||null;base.summarySource=e.summarySource||null;base.chapterSource=e.chapterSource||null;base.editorialSource=e.editorialSource||null;base.verifiedAt=e.verifiedAt||null}catalogDetailsLoaded=true;return true}catch(e){console.warn('Dettagli catalogo non caricati',e);catalogDetailsPromise=null;return false}})();return catalogDetailsPromise}
 function trackWatched(n,nowWatched){extra.watchEdits[n]={value:!!nowWatched,at:Date.now()};if(nowWatched)extra.watchedAt[n]=new Date().toISOString();else delete extra.watchedAt[n]}
 /* Pacchetto A: rete di sicurezza progressi. Nessun dato viene eliminato:
@@ -684,7 +710,7 @@ function watchSessionPanel(){
    <span class="watch-session-kicker">${noProgress?'INIZIA IL PERCORSO':'CONTINUA A GUARDARE'}</span>
    <b>${cleanText(title)}</b>
    <small>Episodio ${next} · ${cleanText(sagaLabel)} · ${cleanText(arcLabel)} · ${status}${titleMissing?' · titolo non ancora nel catalogo':''}</small>
-   ${noProgress?`<p class="watch-session-pause">Questo è il tuo primo episodio del percorso: i filler sono esclusi e la protezione spoiler è ${extra.spoiler?'attiva':'spenta'}.</p>`:pauseNote}
+   ${noProgress?`<p class="watch-session-pause">Questo è il tuo primo episodio del percorso: i filler sono esclusi e la protezione spoiler è «${SPOILER_LEVELS[spoilerLevel()]}».</p>`:pauseNote}
    ${continueProgressBar('Percorso',c.done,c.total)}
    ${sagaNumbers.length?continueProgressBar(lock?'Saga attuale':'Saga '+sagaLabel,sagaDone,sagaNumbers.length):''}
    ${arcNumbers.length?continueProgressBar('Arco attuale',arcDone,arcNumbers.length):''}
@@ -747,8 +773,8 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'character-star':{const id=t.dataset.characterId;if(!id)return true;const selected=toggleCharacterFavorite(id);t.classList.toggle('is-favorite',selected);t.classList.toggle('is-collected',selected);t.setAttribute('aria-pressed',String(selected));const c=CHARACTERS.find(x=>x.id===id);t.setAttribute('aria-label',`${selected?'Rimuovi':'Archivia'} ${c?.name||'personaggio'} ${selected?'dalla':'nella'} collezione`);const opt=document.querySelector('#character-filter option[value=\"favorites\"]');if(opt)opt.textContent=`Archiviati ★ (${extra.characterFavorites.length})`;document.querySelector(`.wanted-poster[data-id="${id}"]`)?.classList.toggle('is-collected',selected);if(characterFilter==='favorites')applyCharacterFilters();if(document.querySelector('.wanted-dossier')&&c){const idx=CHARACTERS.indexOf(c);if(idx>=0)characterDetail(idx)}toast(selected?'Manifesto archiviato':'Manifesto rimosso dall’archivio');return true;}
  case 'crew-technique-detail':{crewTechniqueDetail(t.dataset.technique);return true;}
  case 'crew-technique-episode':{crewTechniqueOpenEpisode(n);return true;}
- case 'wanted-open-episodes':{const first=Number(t.dataset.first);const group=SAGA_GROUPS.find(g=>g.first===first);if(!group||(extra.spoiler&&first>spoilerHorizon())){toast('Saga ancora protetta dagli spoiler');return true}closeModal(false);episodeSaga=group.name;episodeFilter='canon';episodeQuery='';episodePage=1;setTab('episodes');toast('Episodi di '+group.name);return true}
- case 'wanted-open-saga':{const first=Number(t.dataset.first);if(extra.spoiler&&first>spoilerHorizon()){toast('Isola ancora protetta dagli spoiler');return true}closeModal(false);selectedMapFirst=first;setTab('map');document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});return true}
+ case 'wanted-open-episodes':{const first=Number(t.dataset.first);const group=SAGA_GROUPS.find(g=>g.first===first);if(!group||sagaBlocked(first)){toast('Saga ancora protetta dagli spoiler');return true}closeModal(false);episodeSaga=group.name;episodeFilter='canon';episodeQuery='';episodePage=1;setTab('episodes');toast('Episodi di '+group.name);return true}
+ case 'wanted-open-saga':{const first=Number(t.dataset.first);if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}closeModal(false);selectedMapFirst=first;setTab('map');document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});return true}
  case 'route-search':modal('<h3>Cerca nella rotta</h3><label class="note-label">Episodi, saghe e diario<input type="search" id="route-query" autocomplete="off" placeholder="Numero, titolo, saga o nota"></label><p role="status" id="route-count"></p><div id="route-results"></div>');document.getElementById('route-query').focus();return true;
  case 'search-more':showRouteResults(Number(t.dataset.limit));return true;
  case 'search-map':{const first=Number(t.dataset.first);if(blocked(first))return true;selectedMapFirst=first;closeModal(false);setTab('map');const stop=document.querySelector('.gl-island[data-first="'+first+'"],.map-stop[data-first="'+first+'"]');stop?.focus({preventScroll:true});stop?.scrollIntoView({block:'center',behavior:motionScrollBehavior()});document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});return true}
@@ -776,11 +802,11 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'note-save':{const val=String(document.getElementById('detail-notes')?.value||'').slice(0,2500);if(val.trim())extra.notes[n]=val;else delete extra.notes[n];extra.noteEdits[n]=Date.now();delete extra.noteDrafts[n];const saved=saveExtra();closeModal();render();toast(saved?'Nota salvata':'Nota in memoria: esporta i progressi');return true}
  case 'clear-episode-filters':episodeFilter='all';episodeSaga='all';episodeQuery='';episodePage=1;render();return true;
  case 'episodes-more':episodePage++;render();return true;
- case 'open-latest':{if(extra.spoiler&&weeklyEpisodes.filter(confirmedForRoute)[0]?.number>spoilerHorizon()){toast('Rotta protetta dagli spoiler');return true}episodeFilter='all';episodeSaga='Saga finale';episodeQuery='';episodePage=1;setTab('episodes');return true}
- case 'map-select':{const first=Number(t.dataset.first);if(!Number.isInteger(first))return true;if(extra.spoiler&&first>spoilerHorizon()){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;render();document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});document.querySelector('.gl-island[data-first="'+first+'"]')?.focus({preventScroll:true});return true}
- case 'map-open-episodes':{const first=Number(t.dataset.first);const group=SAGA_GROUPS.find(g=>g.first===first);if(!group||(extra.spoiler&&first>spoilerHorizon())){toast('Isola ancora protetta dagli spoiler');return true}episodeSaga=group.name;episodeFilter='canon';episodeQuery='';episodePage=1;setTab('episodes');toast('Episodi di '+group.name);return true}
+ case 'open-latest':{if(blocked(weeklyEpisodes.filter(confirmedForRoute)[0]?.number||0)){toast('Rotta protetta dagli spoiler');return true}episodeFilter='all';episodeSaga='Saga finale';episodeQuery='';episodePage=1;setTab('episodes');return true}
+ case 'map-select':{const first=Number(t.dataset.first);if(!Number.isInteger(first))return true;if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;render();document.getElementById('atlas-panel')?.scrollIntoView({block:'nearest',behavior:motionScrollBehavior()});document.querySelector('.gl-island[data-first="'+first+'"]')?.focus({preventScroll:true});return true}
+ case 'map-open-episodes':{const first=Number(t.dataset.first);const group=SAGA_GROUPS.find(g=>g.first===first);if(!group||sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}episodeSaga=group.name;episodeFilter='canon';episodeQuery='';episodePage=1;setTab('episodes');toast('Episodi di '+group.name);return true}
  case 'map-open-arc':
- case 'map-saga':{let first=Number(t.dataset.first);if(extra.spoiler&&first>spoilerHorizon()){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;const group=SAGA_GROUPS.find(g=>g.first===first);const firstCanon=allCanon.find(n=>n>=first&&n<=(group?.last||1155))||first;const nextIn=allCanon.find(n=>n>=first&&n<=(group?.last||1155)&&!watched.has(n));const target=nextIn||firstCanon;const arc=arcData.findIndex(a=>a[1]<=target&&a[2]>=target);tab='path';openArc=arc>=0?arc:null;search='';render();setTimeout(()=>document.getElementById(`arc-${arc}`)?.scrollIntoView({behavior:motionScrollBehavior(),block:'center'}),50);return true}
+ case 'map-saga':{let first=Number(t.dataset.first);if(sagaBlocked(first)){toast('Isola ancora protetta dagli spoiler');return true}selectedMapFirst=first;const group=SAGA_GROUPS.find(g=>g.first===first);const firstCanon=allCanon.find(n=>n>=first&&n<=(group?.last||1155))||first;const nextIn=allCanon.find(n=>n>=first&&n<=(group?.last||1155)&&!watched.has(n));const target=nextIn||firstCanon;const arc=arcData.findIndex(a=>a[1]<=target&&a[2]>=target);tab='path';openArc=arc>=0?arc:null;search='';render();setTimeout(()=>document.getElementById(`arc-${arc}`)?.scrollIntoView({behavior:motionScrollBehavior(),block:'center'}),50);return true}
  case 'jump-episode':{const raw=document.getElementById('jump-episode')?.value;const n=Number(raw);if(!Number.isInteger(n)||n<1||n>MAX){toast('Inserisci un numero episodio valido');return true}openEpisode(n);return true}
  case 'filter-unwatched':episodeFilter='unwatched';episodePage=1;render();return true;
  case 'episode-select-mode':{
@@ -832,7 +858,9 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'bulk-cancel':pendingBulkRun=null;closeModal();return true;
  case 'jump-current':{const n=getNext();if(!n){toast('Hai completato la rotta');return true}openEpisode(n);return true}
  case 'hide-completed':extra.hideCompleted=!extra.hideCompleted;extra.settingsUpdatedAt=Date.now();saveExtra();render();toast(extra.hideCompleted?'Saghe completate nascoste':'Tutte le saghe visibili');return true;
- case 'spoiler-toggle':extra.spoiler=!extra.spoiler;extra.settingsUpdatedAt=Date.now();saveExtra();render();return true;
+ case 'spoiler-level':setSpoilerLevel(t.dataset.level);return true;
+ case 'spoiler-reveal':{const key=t.dataset.reveal;if(key){revealedSpoilers.add(key);if(document.querySelector('.modal-layer'))closeModal(false);render();toast('Mostrato solo questo elemento. Il livello spoiler non cambia.')}return true}
+ case 'spoiler-toggle':setSpoilerLevel(spoilerLevel()==='full'?'none':'full');return true;
  case 'theme-toggle':extra.appearanceStyle=extra.appearanceStyle==='anime'?'ocean':'anime';extra.theme=extra.appearanceStyle==='ocean'?'ocean':'light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();return true;
  case 'visual-reset':extra.appearanceStyle='anime';extra.symbolStyle='anime';extra.colorPalette='coral';extra.customAccent='#dc4c34';extra.animationLevel='full';extra.theme='light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Grafica anime ripristinata');return true;
  case 'share-backup':{const backup={app:'Rotta Canonica',version:5,exported:new Date().toISOString(),start,watched:[...watched],extras:extra};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const file=new File([blob],'rotta-canonica-backup.json',{type:'application/json'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Backup Rotta Canonica'});toast('Backup condiviso')}else exportProgress()}catch(e){if(e.name!=='AbortError'){exportProgress();toast('Backup scaricato per condividerlo manualmente')}}return true}
@@ -897,7 +925,7 @@ function searchKey(value){
 function routeResults(query){
  const term=searchKey(query);
  if(!term)return [];
- const horizon=extra.spoiler?spoilerHorizon():Infinity;
+ const horizon=spoilerLevel()==='none'?spoilerHorizon():Infinity;
  const groups=[];
  const sagas=SAGA_GROUPS.filter(g=>g.first<=horizon&&searchKey(g.name).includes(term));
  groups.push(['Saghe sulla mappa',sagas.map(g=>({label:g.name,action:'search-map',id:g.first}))]);
@@ -923,7 +951,7 @@ function showRouteResults(limit=12){
  const input=document.getElementById('route-query'),target=document.getElementById('route-results');
  if(!input||!target)return;
  const groups=routeResults(input.value),total=groups.reduce((sum,[,items])=>sum+items.length,0);
- target.innerHTML=groups.filter(([,items])=>items.length).map(([name,items])=>`<section><h4>${name} (${items.length})</h4>${items.slice(0,limit).map(item=>`<button class="button small secondary" data-action="${item.action}" data-first="${item.id}" data-ep="${item.id}">${cleanText(item.label)}</button>`).join(' ')}</section>`).join('')+(groups.some(([,items])=>items.length>limit)?`<button class="button small" data-action="search-more" data-limit="${limit+24}">Mostra altri risultati</button>`:'');
+ target.innerHTML=groups.filter(([,items])=>items.length).map(([name,items])=>`<section><h4>${name} (${items.length})</h4>${items.slice(0,limit).map(item=>`<button class="button small secondary route-result" data-action="${item.action}" data-first="${item.id}" data-ep="${item.id}">${cleanText(item.label)}</button>`).join(' ')}</section>`).join('')+(groups.some(([,items])=>items.length>limit)?`<button class="button small" data-action="search-more" data-limit="${limit+24}">Mostra altri risultati</button>`:'');
  document.getElementById('route-count').textContent=input.value.trim()?(total?total+' risultati':'Nessun risultato'):'';
 }
 document.addEventListener('input',e=>{

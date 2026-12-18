@@ -31,7 +31,7 @@ function titleFromPage(page,wikitext,n,language='it'){
  const candidates=[];
  const display=raw.match(/\{\{DISPLAYTITLE\s*:\s*([^}]+)\}\}/i);
  if(display)candidates.push(display[1]);
- for(const m of raw.matchAll(/^\s*\|\s*(?:titolo(?:[_\s-]*(?:italiano|inglese|italian|english))?|title(?:[_\s-]*(?:italian|english|en|it))?|nome)\s*=\s*([^\n|]+)/gim))candidates.push(m[1]);
+ for(const m of raw.matchAll(/^\s*\|\s*(?:titolotrad|titolo(?:[_\s-]*(?:italiano|inglese|italian|english))?|title(?:[_\s-]*(?:italian|english|en|it))?|nome)\s*=\s*([^\n|]+)/gim))candidates.push(m[1]);
  const invalid=/^(?:navigazione|navigation|curiosit[aà]|note|notes|statistiche|statistics|riassunto|summary|informazioni\s+episodio|crediti|personaggi|differenze\s+(?:fra|tra)\s+manga\s+e\s+anime\s*=?|collegamenti\s+esterni|site\s+navigation)$/i;
  for(const candidate of candidates){
   const title=plainWiki(candidate).replace(new RegExp('^(?:Episodio|Episode)\\s+'+n+'\\s*[:–—-]?\\s*','i'),'').trim();
@@ -43,7 +43,7 @@ function chapterListFromTemplate(wikitext){const map=new Map();let rows=0,mappin
 function chaptersFromItalianPage(wikitext){const stats=section(wikitext,['Statistiche']),text=stats||wikitext,found=[],regex=/Capitolo\s+(\d+)(?:\s*(?:pag\.?|pagine?)\s*([0-9,\s–-]+))?/gi;let m;while((m=regex.exec(text))){const chapter=Number(m[1]),pages=String(m[2]||'').trim();if(!found.some(x=>x.chapter===chapter&&x.pages===pages))found.push({chapter,pages,url:'https://onepiece.fandom.com/it/wiki/Capitolo_'+chapter})}return found.sort((a,b)=>a.chapter-b.chapter)}
 function parseAirDate(wikitext){
  const months={gennaio:1,febbraio:2,marzo:3,aprile:4,maggio:5,giugno:6,luglio:7,agosto:8,settembre:9,ottobre:10,novembre:11,dicembre:12};
- const candidates=[...String(wikitext).matchAll(/\|\s*(?:data|aired|airdate)\s*=\s*([^\n|]+)/gi),...String(wikitext).matchAll(/\bData(?:\s+originale)?\s*:\s*([^\n]+)/gi)].map(m=>m[1].replace(/<[^>]*>/g,'').trim());
+ const candidates=[...String(wikitext).matchAll(/\|\s*(?:datajp|data|aired|airdate)\s*=\s*([^\n|]+)/gi),...String(wikitext).matchAll(/\bData(?:\s+originale)?\s*:\s*([^\n]+)/gi)].map(m=>m[1].replace(/<[^>]*>/g,'').trim());
  for(const raw of candidates){const iso=raw.match(/(20\d{2})-(\d{2})-(\d{2})/);if(iso)return iso[0];const it=raw.match(/(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\s+(20\d{2})/i);if(it){const mm=String(months[it[2].toLowerCase()]).padStart(2,'0'),dd=String(it[1]).padStart(2,'0');return it[3]+'-'+mm+'-'+dd}}
  return null;
 }
