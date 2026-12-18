@@ -19,7 +19,7 @@ assert.match(config,/vapidPublicKey/); // Only the public VAPID key is client-vi
 assert.match(sw,/OFFLINE_CORE/);
 assert.match(sw,/Promise\.allSettled/);
 assert.match(sw,/ignoreSearch\s*:\s*true/);
-assert.match(sw,/rotta-canonica-v43-package-c/);
+assert.match(sw,/rotta-canonica-v44-package-d/);
 assert.match(read('app-v35.css'),/mobile-ux-polish-v29\.css/);
 assert.match(read('app-v35.css'),/mobile-fixed-nav-v291\.css/);
 assert.match(read('app-v35.css'),/mobile-iphone-top-v292\.css/);
@@ -35,7 +35,7 @@ const animeCSS=read('anime-art-direction-v21.css');
 assert.match(animeCSS,/@keyframes animeShip\{0%,100%\{translate:0 0;rotate:-1\.4deg\}/);
 assert.match(animeCSS,/html\[data-animation-level="off"\] #app \*/);
 assert.match(animeCSS,/@media\(prefers-reduced-motion:reduce\)\{\s*html #app \*/);
-assert.match(read('index.html'),/app-v35\.css\?v=38c1/);
+assert.match(read('index.html'),/app-v35\.css\?v=38d1/);
 assert.match(animeCSS,/html\[data-animation-level="off"\] \.modal-layer \.reward-open\{opacity:1!important/);
 assert.match(animeCSS,/html\[data-animation-level="off"\] \.modal-layer \*/);
 assert.match(animeCSS,/html \.modal-layer \*/);

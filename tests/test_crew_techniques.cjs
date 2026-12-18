@@ -31,7 +31,7 @@ for (const id of crew) {
   assert.ok(moves.filter(move => move.characterId === id).length >= 3, id + ' has at least three techniques');
   assert.ok(fs.existsSync(path.join(root, 'assets', 'character-scenes', id + '.webp')), id + ' artwork exists');
 }
-assert.ok(source.includes('!extra.spoiler||!blocked(move.unlockAt)'), 'technique visibility reuses existing spoiler guard');
+assert.ok(source.includes('!detailBlocked(move.unlockAt)'), 'technique visibility reuses existing spoiler guard');
 const features = read('features.js');
 assert.ok(features.includes('crewTechniquesPanel(c)'), 'techniques are rendered in character dossier');
 assert.ok(features.includes("case 'crew-technique-detail'"), 'technique detail action is routed');
@@ -39,7 +39,7 @@ const index = read('index.html');
 assert.ok(index.includes('/crew-techniques.js?v=39.0a5'));
 assert.ok(read('app-v35.css').includes('crew-techniques.css')); // Pacchetto B: nel bundle unico
 const sw = read('service-worker.js');
-assert.ok(sw.includes('rotta-canonica-v43-package-c-1'));
+assert.ok(sw.includes('rotta-canonica-v44-package-d-1'));
 assert.ok(sw.includes('"/crew-techniques.js"') && sw.includes('/app-v35.css')); // css tecniche nel bundle
 assert.ok(sw.includes('"/crew-techniques.js"') && sw.includes('"/app-v35.css"'));
 console.log('PASS: ' + moves.length + ' techniques, 10 crew members, local artwork, episode metadata and spoiler/offline integration.');

@@ -59,7 +59,7 @@ const CREW_TECHNIQUES = [
 ];
 if(typeof document!=='undefined'&&!window.__crewTechniqueImageFallback){window.__crewTechniqueImageFallback=true;document.addEventListener('error',event=>{const img=event.target;if(!(img instanceof HTMLImageElement)||!img.classList.contains('crew-technique-image')||img.dataset.fallbackApplied)return;img.dataset.fallbackApplied='1';img.src=img.dataset.fallback;},true)}
 const CREW_TECHNIQUE_CHARACTERS = new Set(["luffy","zoro","nami","usopp","sanji","chopper","robin","franky","brook","jinbe"]);
-function crewTechniqueIsVisible(move){return !extra.spoiler||!blocked(move.unlockAt)}
+function crewTechniqueIsVisible(move){return !detailBlocked(move.unlockAt)}
 function crewTechniqueImage(move){return move.image||("/assets/character-scenes/"+move.characterId+".webp")}
 function crewTechniquesPanel(character){
  if(!character||!CREW_TECHNIQUE_CHARACTERS.has(character.id))return "";
@@ -77,6 +77,6 @@ function crewTechniqueDetail(id){
  modal('<article class="crew-technique-detail"><div class="crew-technique-detail-art"><img class="crew-technique-image" data-fallback="/assets/character-scenes/'+move.characterId+'.webp" src="'+crewTechniqueImage(move)+'" alt="'+cleanText(move.imageAlt||('Ritratto illustrativo di '+(character?character.name:'personaggio')))+'" loading="eager" decoding="async"></div><div class="crew-technique-detail-copy"><span class="eyebrow">TECNICA DI '+cleanText(character?character.name:'CIURMA').toLocaleUpperCase('it')+'</span><h3>'+cleanText(move.name)+'</h3><span class="crew-technique-category">'+cleanText(move.category)+'</span><p>'+cleanText(move.description)+'</p>'+(move.imageNote?'<p class="crew-technique-image-note">'+cleanText(move.imageNote)+'</p>':'')+episode+(source?'<a class="crew-technique-source" href="'+cleanText(source)+'" target="_blank" rel="noopener noreferrer">Fonte tecnica ↗</a>':'')+(move.imageSource?'<a class="crew-technique-source" href="'+cleanText(move.imageSource)+'" target="_blank" rel="noopener noreferrer">Fonte immagine ↗</a>':'')+'<div class="modal-buttons"><button type="button" class="button secondary" data-action="modal-cancel">Chiudi</button></div></div></article>');
 }
 function crewTechniqueOpenEpisode(number){
- if(!Number.isInteger(number)||number<1||number>BASE_MAX||blocked(number)){toast("Episodio non disponibile o protetto dagli spoiler.");return}
+ if(!Number.isInteger(number)||number<1||number>BASE_MAX||detailBlocked(number)){toast("Episodio non disponibile o protetto dagli spoiler.");return}
  closeModal(false);episodeFilter="all";episodeSaga="all";episodeQuery="";episodePage=1;setTab("episodes");episodeDetail(number);
 }

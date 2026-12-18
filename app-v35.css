@@ -6073,3 +6073,15 @@ html[data-visual-style="night"] .continue-bar{background:rgba(232,217,181,.25)}
   .continue-watch .watch-session-actions{grid-column:auto}
   .continue-watch.is-complete{grid-template-columns:minmax(0,1fr) 240px}
 }
+
+/* ===== package-d-v37.css ===== */
+/* Pacchetto D: anti-spoiler a 3 livelli e ricerca grande per il pollice. */
+.spoiler-levels{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.spoiler-levels .button{min-height:44px;padding:10px 16px;font-size:15px}
+.spoiler-setting small{display:block;margin-top:4px;line-height:1.45}
+.character-spoiler{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.spoiler-reveal{min-height:44px}
+.wanted-reveal{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid currentColor;background:transparent;font:inherit;font-weight:700;cursor:pointer}
+.route-result{display:flex;width:100%;min-height:48px;align-items:center;text-align:left;margin:6px 0;padding:12px 14px;font-size:15px;line-height:1.35;white-space:normal}
+#route-results h4{margin:14px 0 4px}
+@media (max-width:380px){.spoiler-levels .button{flex:1 1 30%;padding:10px 6px}}

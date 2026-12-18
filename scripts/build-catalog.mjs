@@ -13,6 +13,7 @@ const index = {
     chapter: e.chapter ?? null,
     chapterStatus: e.chapterStatus ?? null,
     duration: e.duration ?? null,
+    aired: e.aired ?? null,
     hasSummary: e.summary ? 1 : 0,
     summaryStatus: e.summaryStatus ?? null
   }))
