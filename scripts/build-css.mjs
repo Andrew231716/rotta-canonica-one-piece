@@ -10,7 +10,7 @@ export const CSS_ORDER = [
   'mobile-quality-fixes.css','mobile-visual-repair-v26.css','premium-grand-line.css',
   'interactive-atlas-v28.css','wanted-dossiers-v28.css','mobile-ux-polish-v29.css',
   'mobile-fixed-nav-v291.css','mobile-iphone-top-v292.css','watch-session-v31.css',
-  'layout-fix-v32.css','layout-fix-v33.css','crew-techniques.css','package-a-v34.css','package-c-v36.css','package-d-v37.css','package-e-v38.css'
+  'layout-fix-v32.css','layout-fix-v33.css','crew-techniques.css','package-a-v34.css','package-c-v36.css','package-d-v37.css','package-e-v38.css','package-f-v39.css'
 ];
 if (import.meta.url === `file://${process.argv[1]}`) {
   const parts = [];

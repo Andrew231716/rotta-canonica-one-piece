@@ -16,7 +16,9 @@ Scene illustrate a tutta card in Personaggi (`/assets/character-scenes/`). Vedi 
 
 - Archivio principale 1–1155: titoli e sinossi italiani con attribuzione per singola scheda; capitoli e pagine adattate da Template:WC. Le nuove uscite sono mantenute nel feed separato (1156+), senza promuovere automaticamente gli episodi non classificati.
 - I contenuti della community One Piece Wiki Italia / Fandom e le traduzioni delle schede inglesi per le nuove uscite sono attribuiti alle rispettive revisioni e restano soggetti a CC BY-SA 3.0 salvo diversa indicazione. Consulta `DATA_ATTRIBUTION.md`.
-- Il service worker usa cache network-first per HTML/CSS/JS/JSON e mantiene offline sia `episodes.json` sia `episodes-latest.json`.
+- Navigazione vera (Pacchetto F): ogni sezione, scheda episodio, arco, isola e personaggio ha un indirizzo hash condivisibile (es. `#/episodi/92`, `#/mappa/890`, `#/personaggi/luffy`); indietro/avanti e ricarica restano sul posto, filtri e blocchi inclusi.
+- Aggiornamento solo su tocco: avviso «Nuova versione disponibile» con Aggiorna ora / Più tardi, niente ricarica a metà sessione.
+- Offline onesto: essenziale circa 0,9 MB subito; sinossi e illustrazioni principali (limite 140 immagini, totale circa 10,4 MB) preparate in sottofondo rispettando il risparmio dati. Stato e peso dichiarati in Impostazioni → Uso senza connessione.
 - Su iPhone: aprire il sito in Safari → Condividi → Aggiungi alla schermata Home. Per l'offline, caricare l'app una prima volta con rete.
 
 ## Grafica anime illustrata e personalizzazione (v21)

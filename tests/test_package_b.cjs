@@ -24,11 +24,11 @@ for (let i = 0; i < 1155; i++) {
 assert.ok(statSync('data/episodes-index.json').size < statSync('data/episodes.json').size / 10,
   'indice almeno 10 volte più leggero del catalogo completo');
 // Offline: indice nel core, dettagli precache in sottofondo, niente catalogo completo.
-assert.match(sw, /rotta-canonica-v45-package-e-1/);
+assert.match(sw, /rotta-canonica-v46-package-f-1/);
 assert.match(sw, /episodes-index\.json/);
 assert.match(sw, /episodes-details\.json/);
 assert.doesNotMatch(sw, /"\/data\/episodes\.json"/);
-assert.match(sw, /stale|episodes-details\.json'\)\{/);
+assert.match(sw, /OFFLINE_DETAILS/, 'dettagli stale-while-revalidate Pacchetto F');
 // Workflow arricchimento rigenera i derivati.
 const wf = read('.github/workflows/enrich-episode-titles.yml');
 assert.match(wf, /node scripts\/build-catalog\.mjs/);
@@ -36,7 +36,7 @@ assert.match(wf, /git add .*episodes-index\.json .*episodes-details\.json/);
 
 // CSS: un solo foglio, stesso ordine di cascata dei 30 sorgenti, A incluso per ultimo.
 assert.equal((html.match(/rel="stylesheet"/g) || []).length, 1);
-assert.match(html, /app-v35\.css\?v=38e1/);
+assert.match(html, /app-v35\.css\?v=38f1/);
 const order = ['styles.css','features.css','cloud.css','characters-v8.css','enhancements-v9.css',
   'characters-v10.css','enhancements-audit.css','polish-v11.css','refinement-v12.css',
   'characters-v13.css','art-direction-v15.css','design-system-v16.css','nautical-finish-v18.css',
