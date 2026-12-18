@@ -19,6 +19,8 @@ return {noteDrafts:validDrafts(x.noteDrafts),favorites:Array.isArray(x.favorites
  lastNotifiedEpisode:Number.isInteger(x.lastNotifiedEpisode)&&x.lastNotifiedEpisode>=0?x.lastNotifiedEpisode:1155,
  pushEnabled:!!x.pushEnabled,
  theme:['light','ocean'].includes(x.theme)?x.theme:'light',
+ colorScheme:['auto','light','dark'].includes(x.colorScheme)?x.colorScheme:(x.appearanceStyle==='night'?'dark':'auto'),
+ textSize:['normal','large','xlarge'].includes(x.textSize)?x.textSize:'normal',
  appearanceStyle:['anime','atlas-grid','scenic','ocean','night','classic'].includes(x.appearanceStyle)?x.appearanceStyle:(x.theme==='ocean'?'ocean':'anime'),
  symbolStyle:['anime','vintage','vector'].includes(x.symbolStyle)?x.symbolStyle:'anime',
  colorPalette:['coral','sea','gold','violet','custom'].includes(x.colorPalette)?x.colorPalette:'coral',
@@ -497,6 +499,9 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  <div class="settings-columns">
  <section class="paper-panel appearance-lab" aria-label="Personalizza grafica dell'app">
    <div class="appearance-head"><div class="appearance-head-art">${art('compass')}</div><div><span class="appearance-kicker">LA BOTTEGA DEL NAVIGATORE</span><h3>Personalizza l'avventura</h3><p>Cambia direttamente grafica, colori, simboli e animazioni. Ogni scelta viene salvata su questo dispositivo.</p></div></div>
+   <div class="scheme-box"><b>🎨 Aspetto</b><div class="scheme-levels" role="group" aria-label="Tema chiaro scuro automatico">${[['light','☀️ Chiaro'],['dark','🌙 Scuro'],['auto','📱 Automatico']].map(([v,l])=>`<button type="button" class="button small ${colorSchemeChoice()===v?'primary':'secondary'}" data-action="color-scheme" data-scheme="${v}" aria-pressed="${colorSchemeChoice()===v}">${l}</button>`).join('')}</div><small>${colorSchemeChoice()==='auto'?'Automatico segue il tuo iPhone: ora è '+(effectiveColorScheme()==='dark'?'scuro':'chiaro')+'.':'Tema '+(colorSchemeChoice()==='dark'?'scuro':'chiaro')+' sempre, finché non lo cambi.'} Lo stile che avevi scelto resta nelle opzioni avanzate qui sotto.</small>
+   <b>Dimensione testo</b><div class="scheme-levels" role="group" aria-label="Dimensione testo">${[['normal','Normale'],['large','Grande'],['xlarge','Molto grande']].map(([v,l])=>`<button type="button" class="button small ${extra.textSize===v?'primary':'secondary'}" data-action="text-size" data-size="${v}" aria-pressed="${extra.textSize===v}">${l}</button>`).join('')}</div></div>
+   <details class="appearance-advanced"><summary>Opzioni avanzate: stile, simboli, colori e animazioni</summary>
    <div class="appearance-preview" aria-label="Anteprima del tema corrente">
      <span class="preview-rays" aria-hidden="true"></span>
      <span class="preview-icon">${art('chest')}</span><span class="preview-icon">${art('compass')}</span><span class="preview-icon">${art('map')}</span>
@@ -540,7 +545,7 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
        </select>
      </label>
    </div>
-   <div class="appearance-footer"><span>Puoi combinare liberamente stili, simboli e colori.</span><button class="button secondary small" data-action="visual-reset">Ripristina la grafica anime</button></div>
+   <div class="appearance-footer"><span>Puoi combinare liberamente stili, simboli e colori.</span><button class="button secondary small" data-action="visual-reset">Ripristina la grafica anime</button></div></details>
  </section>
  <section class="paper-panel"><h3>${art('compass')} Navigazione</h3><div class="setting-item spoiler-setting"><div><b>Protezione spoiler</b>${spoilerLevelMarkup()}</div></div>
 
@@ -861,8 +866,10 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  case 'spoiler-level':setSpoilerLevel(t.dataset.level);return true;
  case 'spoiler-reveal':{const key=t.dataset.reveal;if(key){revealedSpoilers.add(key);if(document.querySelector('.modal-layer'))closeModal(false);render();toast('Mostrato solo questo elemento. Il livello spoiler non cambia.')}return true}
  case 'spoiler-toggle':setSpoilerLevel(spoilerLevel()==='full'?'none':'full');return true;
+ case 'color-scheme':{const v=t.dataset.scheme;if(!['auto','light','dark'].includes(v))return true;extra.colorScheme=v;extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Aspetto: '+(v==='auto'?'Automatico, segue il tuo iPhone':v==='dark'?'Scuro':'Chiaro'));return true}
+ case 'text-size':{const v=t.dataset.size;if(!['normal','large','xlarge'].includes(v))return true;extra.textSize=v;extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Dimensione testo aggiornata');return true}
  case 'theme-toggle':extra.appearanceStyle=extra.appearanceStyle==='anime'?'ocean':'anime';extra.theme=extra.appearanceStyle==='ocean'?'ocean':'light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();return true;
- case 'visual-reset':extra.appearanceStyle='anime';extra.symbolStyle='anime';extra.colorPalette='coral';extra.customAccent='#dc4c34';extra.animationLevel='full';extra.theme='light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Grafica anime ripristinata');return true;
+ case 'visual-reset':extra.colorScheme='auto';extra.textSize='normal';extra.appearanceStyle='anime';extra.symbolStyle='anime';extra.colorPalette='coral';extra.customAccent='#dc4c34';extra.animationLevel='full';extra.theme='light';extra.settingsUpdatedAt=Date.now();saveExtra();applyTheme();render();toast('Grafica anime ripristinata');return true;
  case 'share-backup':{const backup={app:'Rotta Canonica',version:5,exported:new Date().toISOString(),start,watched:[...watched],extras:extra};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const file=new File([blob],'rotta-canonica-backup.json',{type:'application/json'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Backup Rotta Canonica'});toast('Backup condiviso')}else exportProgress()}catch(e){if(e.name!=='AbortError'){exportProgress();toast('Backup scaricato per condividerlo manualmente')}}return true}
  case 'notification-test':{if(!('Notification' in window)){toast('Notifiche non disponibili nel browser');return true}try{const p=await Notification.requestPermission();if(p==='granted')new Notification('Rotta Canonica',{body:'Le tue avventure ti aspettano!'});else toast('Permesso notifiche non concesso')}catch{toast('Notifiche non disponibili qui')}return true}
  case 'toggle-new-episode-alerts':{
@@ -883,8 +890,19 @@ async function handleExtraAction(action,t){const n=Number(t.dataset.ep);
  if(Object.keys(clean).length){extra.catalogOverride[ep.n]={...clean,source:{url:ep.source.url,checkedAt:ep.source.checkedAt}};count++}}saveExtra();closeModal();render();toast(`${count} schede importate`)}catch{toast('JSON non valido o troppo grande')}return true}
  default:return false;
  }}
+/* Pacchetto E: Chiaro/Scuro/Automatico. Automatico predefinito segue iPhone;
+   chi aveva scelto lo stile Notte viene mappato a Scuro, gli altri stili restano
+   nelle Avanzate. Nessun dato viene eliminato. */
+function colorSchemeChoice(){return ['auto','light','dark'].includes(extra.colorScheme)?extra.colorScheme:(extra.appearanceStyle==='night'?'dark':'auto')}
+function effectiveColorScheme(){const c=colorSchemeChoice();if(c!=='auto')return c;try{return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{return 'light'}}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(colorSchemeChoice()==='auto'){applyTheme();if(typeof render==='function'&&typeof tab!=='undefined'&&tab==='settings')render()}})}catch{}
 function applyTheme(){
  const root=document.documentElement;
+ const scheme=effectiveColorScheme();
+ root.dataset.colorScheme=scheme;root.dataset.colorSchemeChoice=colorSchemeChoice();
+ root.dataset.textSize=['normal','large','xlarge'].includes(extra.textSize)?extra.textSize:'normal';
+ root.style.colorScheme=scheme;
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=scheme==='dark'?'#071E2B':'#0B3A4F';
  const style=['anime','atlas-grid','scenic','ocean','night','classic'].includes(extra.appearanceStyle)?extra.appearanceStyle:'anime';
  const symbols=['anime','vintage','vector'].includes(extra.symbolStyle)?extra.symbolStyle:'anime';
  const palette=['coral','sea','gold','violet','custom'].includes(extra.colorPalette)?extra.colorPalette:'coral';
@@ -899,7 +917,7 @@ function applyTheme(){
  const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4));
  const lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
  root.style.setProperty('--anime-accent-ink',lum>0.37?'#2d2018':'#fff8e3');
- root.style.colorScheme=style==='night'?'dark':'light';
+ /* color-scheme impostato sopra dal Pacchetto E */
 }
 function checkReminder(){if(!extra.reminderDays||!Object.keys(extra.watchedAt).length)return;const d=Math.max(...Object.values(extra.watchedAt).map(x=>Date.parse(x)).filter(Number.isFinite));if(Date.now()-d>extra.reminderDays*86400000)setTimeout(()=>toast('La tua rotta ti aspetta: scegli il prossimo episodio canonico.'),1800)}
 
