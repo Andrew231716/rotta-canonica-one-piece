@@ -14,3 +14,5 @@ for(const src of reviewed.episodes){
 }
 await writeFile(primary,JSON.stringify(doc,null,2)+'\n','utf8');
 console.log('Reviewed records updated',updated);
+// Pacchetto B: rigenera indice leggero e dettagli allineati a episodes.json.
+await import('./build-catalog.mjs');
