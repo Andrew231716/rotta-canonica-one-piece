@@ -1,0 +1,36 @@
+/* Rotta Canonica — Pacchetto C (Continua a guardare vero), 2026-12-18.
+   Additive sopra la sessione di visione esistente: copertina saga,
+   progressi percorso/saga/arco e tempo stimato. Nessun dato toccato. */
+
+.continue-watch{grid-template-columns:112px minmax(0,1fr)}
+.continue-cover{position:relative;border-radius:12px;overflow:hidden;min-height:112px;border:2px solid color-mix(in srgb,var(--gl-brass,#D4B05A) 70%,#694a2c);background:#0B3A4F}
+.continue-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.continue-cover-fog{filter:blur(6px) saturate(.6)}
+.continue-ep-badge{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:999px;background:rgba(7,30,43,.88);color:#F7EBC8;font-size:12px;font-weight:900;letter-spacing:.04em}
+.continue-watch .watch-session-actions{grid-column:1/-1}
+.continue-watch .legal-watch{grid-column:1/-1}
+.continue-progress{display:grid;gap:4px;margin-top:8px;font-size:13px;line-height:1.45;color:var(--gl-ink,#1F3340)}
+.continue-bar{display:block;height:10px;border-radius:999px;background:rgba(11,58,79,.18);overflow:hidden}
+.continue-bar>span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gl-ocean,#0B3A4F),var(--gl-coral,#C44536))}
+.continue-estimate{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--gl-ink-soft,#4A5F6B)}
+.continue-watch .watch-session-actions .button{min-height:48px}
+.continue-watch.is-complete{grid-template-columns:minmax(0,1fr)}
+
+html[data-visual-style="night"] .continue-progress{color:#E8D9B5}
+html[data-visual-style="night"] .continue-estimate{color:#B8E4EF}
+html[data-visual-style="night"] .continue-bar{background:rgba(232,217,181,.25)}
+
+@media(max-width:430px){
+  .continue-watch{grid-template-columns:88px minmax(0,1fr);gap:10px}
+  .continue-cover{min-height:128px}
+  .continue-watch .watch-session-actions .button{flex:1 1 100%}
+}
+@media(max-width:340px){
+  .continue-watch{grid-template-columns:minmax(0,1fr)}
+  .continue-cover{min-height:110px}
+}
+@media(min-width:768px){
+  .continue-watch{grid-template-columns:160px minmax(0,1fr) 240px}
+  .continue-watch .watch-session-actions{grid-column:auto}
+  .continue-watch.is-complete{grid-template-columns:minmax(0,1fr) 240px}
+}
