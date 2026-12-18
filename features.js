@@ -38,7 +38,7 @@ function writeLocal(key,value){
 const failedWrites=new Set();
 function saveExtra(){return writeLocal(EXTRA_KEY,extra)}
 function saveAll(){save();saveExtra()}
-let episodeQuery='',episodeFilter='canon',episodeSaga='all',episodePage=1,catalog={};
+let episodeQuery='',episodeFilter='canon',episodeSaga='all',episodePage=1,catalog={},catalogDetailsLoaded=false,catalogDetailsPromise=null,detailRequest=0;
 let pageMode='default';
 let episodeSelectMode=false;
 const episodeSelected=new Set();
@@ -130,7 +130,7 @@ function epInfo(n){const arc=episodeArc(n),edit=extra.catalogOverride[n]||{},bas
 }
 function epStatusLabel(s){return s==='filler'?'Filler':s==='mixed'?'Misto':s==='unverified'?'Da verificare':'Nel percorso'}
 function sectionHeader(title,description){return `<div class="section-header"><div><h2>${title}</h2><p>${description}</p></div></div>`}
-function catalogCoverage(){const rows=Object.values(catalog);return {total:BASE_MAX,titles:rows.filter(e=>e.title&&usableEpisodeTitle(e.title,0)!=='Episodio 0').length,chapters:rows.filter(e=>e.chapter).length,summaries:rows.filter(e=>e.summary).length}}
+function catalogCoverage(){const rows=Object.values(catalog);return {total:BASE_MAX,titles:rows.filter(e=>e.title&&usableEpisodeTitle(e.title,0)!=='Episodio 0').length,chapters:rows.filter(e=>e.chapter).length,summaries:rows.filter(e=>e.summary||e.hasSummary).length}}
 
 function episodeView(){let items=availableEpisodeNumbers(),query=episodeQuery.toLocaleLowerCase('it').trim();
  if(episodeFilter==='canon')items=items.filter(n=>n<=BASE_MAX?!filler.has(n):confirmedForRoute(releaseByNumber(n)||{}));
@@ -185,8 +185,9 @@ function legalWatchMarkup(n){
  ];
  return `<section class="legal-watch" aria-label="Guarda legalmente episodio ${n}"><b>▶ Guarda legalmente</b><p>Apri una piattaforma ufficiale e cerca l’episodio ${n}. La disponibilità può cambiare per piattaforma e Paese; JustWatch ti mostra dove è disponibile in Italia.</p><div class="legal-watch-links">${links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Guarda One Piece episodio ${n} su ${label} (si apre in una nuova scheda)">${label} ↗</a>`).join('')}</div></section>`;
 }
-function episodeDetail(n){const x=epInfo(n),lock=blocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
- const defaultP=lock?'Questa informazione è nascosta dalla modalità antispoiler.':x.summary||(x.summaryStatus==='missing-source-section'?'La scheda italiana non riporta una sinossi disponibile.':'Sinossi non ancora verificata nel catalogo. Puoi registrare qui le tue note personali.');
+function episodeDetail(n){const request=++detailRequest;if(n<=BASE_MAX&&!catalogDetailsLoaded)ensureCatalogDetails().then(ok=>{if(ok&&request===detailRequest&&document.querySelector('.episode-detail'))episodeDetail(n)});
+ const x=epInfo(n),lock=blocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
+ const defaultP=lock?'Questa informazione è nascosta dalla modalità antispoiler.':x.summary||(n<=BASE_MAX&&!catalogDetailsLoaded?'Carico la sinossi e le fonti…':(x.summaryStatus==='missing-source-section'?'La scheda italiana non riporta una sinossi disponibile.':'Sinossi non ancora verificata nel catalogo. Puoi registrare qui le tue note personali.'));
  const chapterLabel=lock?'Nascosto':x.chapter?cleanText(x.chapter):x.chapterStatus==='no-manga-mapping'?'Nessun capitolo manga mappato':'Da verificare';
  const safeSourceUrl=url=>/^https:\/\/(?:onepiece\.fandom\.com|myanimelist\.net|www\.crunchyroll\.com)\/[^\s]+$/i.test(String(url||''));
  const sourceLinks=[['Titolo',x.source],['Sinossi',x.summarySource],['Capitoli',x.chapterSource]].filter(([,source])=>!lock&&safeSourceUrl(source?.url));
@@ -246,7 +247,7 @@ function atlasPanelMarkup(g,horizon,next){
  const meta=lock?'Protetta dagli spoiler':`Ep. ${g.first}–${g.last} · ${done}/${total} · ${pct}%`;
  const nextInSaga=lock?null:allCanon.find(n=>n>=g.first&&n<=g.last&&!watched.has(n));
  return `<aside class="gl-atlas-panel is-${status}" id="atlas-panel" aria-live="polite">
-  <div class="gl-atlas-panel-art-wrap"><img class="gl-atlas-panel-scene" src="/assets/${g.icon}" alt="" loading="lazy"><span class="gl-atlas-panel-stamp">${here?'◎ QUI':String(SAGA_GROUPS.indexOf(g)+1).padStart(2,'0')}</span></div>
+  <div class="gl-atlas-panel-art-wrap"><img class="gl-atlas-panel-scene" src="/assets/${g.icon}" alt="" loading="lazy" decoding="async"><span class="gl-atlas-panel-stamp">${here?'◎ QUI':String(SAGA_GROUPS.indexOf(g)+1).padStart(2,'0')}</span></div>
   <div class="gl-atlas-panel-copy">
    <span class="gl-atlas-kicker">DIARIO DI NAVIGAZIONE</span>
    <h3>${title}</h3>
@@ -265,7 +266,7 @@ function newMapStop(){
  const remaining=recent.filter(e=>!watched.has(e.number)).length;
  const locked=extra.spoiler&&recent[0].number>spoilerHorizon();
  return `<button class="map-stop map-stop-new gl-atlas-latest ${locked?'fogged':''}" data-action="open-latest" ${locked?'disabled aria-disabled="true"':''} aria-label="${locked?'Rotta ancora inesplorata':'Nuove uscite con fonte editoriale'}">
-   <span class="map-stop-number">★</span><img src="/assets/route-6.webp" alt="" loading="lazy"><span class="map-stop-body"><b>${locked?'Rotta inesplorata':'Nuove uscite documentate'}</b><small>${recent.length} nuove puntate · ${remaining} da guardare</small><span class="mini-track"><i style="width:${recent.length?(recent.length-remaining)/recent.length*100:0}%"></i></span></span>
+   <span class="map-stop-number">★</span><img src="/assets/route-6.webp" alt="" loading="lazy" decoding="async"><span class="map-stop-body"><b>${locked?'Rotta inesplorata':'Nuove uscite documentate'}</b><small>${recent.length} nuove puntate · ${remaining} da guardare</small><span class="mini-track"><i style="width:${recent.length?(recent.length-remaining)/recent.length*100:0}%"></i></span></span>
   </button>`;
 }
 function mapView(){
@@ -283,7 +284,7 @@ function mapView(){
   const routeArt=`/assets/route-${ATLAS_ROUTE_ART[i%ATLAS_ROUTE_ART.length]}.webp`;
   return `<button type="button" class="gl-island map-stop ${selectedCls} is-${status} ${here?'you-are-here':''} ${lock?'fogged':''}" style="--ix:${pos.x}%;--iy:${pos.y}%" data-action="map-select" data-first="${g.first}" ${lock?'aria-disabled="true" title="Tappa protetta dagli spoiler"':''} aria-pressed="${selectedMapFirst===g.first?'true':'false'}" aria-label="${label}${lock?'':`, episodi ${g.first}-${g.last}, ${pct}%`}">
    <span class="gl-island-pin" aria-hidden="true">${here?'◎':String(i+1).padStart(2,'0')}</span>
-   <span class="gl-island-media"><img src="${routeArt}" alt="" loading="lazy"><img class="gl-island-badge" src="/assets/${g.icon}" alt="" loading="lazy"></span>
+   <span class="gl-island-media"><img src="${routeArt}" alt="" loading="lazy" decoding="async"><img class="gl-island-badge" src="/assets/${g.icon}" alt="" loading="lazy" decoding="async"></span>
    <span class="gl-island-label"><b>${label}</b><small>${lock?'Protetta':`${pct}% · ${done}/${total}`}</small></span>
   </button>`;
  }).join('');
@@ -460,8 +461,8 @@ function journalView(){const dates=Object.values(extra.watchedAt).filter(s=>type
  return `<div class="section-shell">${sectionHeader('Diario di bordo','Annota gli episodi, tieni i preferiti e conserva i ricordi del tuo viaggio.')}
  ${Object.keys(extra.noteDrafts).length?`<section class="paper-panel"><h3>Bozze da completare</h3><div class="favorite-chips">${Object.keys(extra.noteDrafts).reverse().map(n=>`<button data-action="detail" data-ep="${n}">Riprendi · Ep. ${n}</button>`).join('')}</div></section>`:''}
  <div class="journal-metrics"><div><b>${Object.keys(extra.watchedAt).length}</b><span>Visioni registrate da questa versione</span></div><div><b>${unique.length}</b><span>Giorni di attività</span></div><div><b>${favorites.length}</b><span>Episodi preferiti</span></div><div><b>${rows.length}</b><span>Note personali</span></div></div>
- <div class="journal-columns"><section class="paper-panel"><h3>${art('map')} Appunti di viaggio</h3>${rows.length?rows.slice(0,12).map(([n,t])=>`<button class="journal-entry" data-action="detail" data-ep="${n}"><b>Ep. ${n}</b><span>${cleanText(String(t).slice(0,180))}</span></button>`).join(''):`<div class="gl-empty"><img src="/assets/atlas/nami.webp" alt="" width="72" height="72" loading="lazy"><p>Ancora nessun appunto. Apri la scheda di un episodio e scrivi la tua prima nota.</p></div>`}<button class="button small secondary" data-tab="episodes">Apri guida episodi</button></section>
- <section class="paper-panel"><h3>${art('loot')} I miei tesori</h3>${favorites.length?`<div class="favorite-chips">${favorites.slice(0,50).map(n=>`<button data-action="detail" data-ep="${n}">★ Ep. ${n}</button>`).join('')}</div>`:`<div class="gl-empty"><img src="/assets/atlas/usopp.webp" alt="" width="72" height="72" loading="lazy"><p>Nessun episodio nei preferiti. Premi ★ accanto a una puntata per aggiungerla.</p></div>`}<div class="journal-date">${latest?'Ultima attività registrata: '+cleanText(latest):'Le date vengono registrate quando segni un nuovo episodio visto.'}</div><button class="button small secondary" data-tab="achievements">Visualizza ricompense</button></section></div>
+ <div class="journal-columns"><section class="paper-panel"><h3>${art('map')} Appunti di viaggio</h3>${rows.length?rows.slice(0,12).map(([n,t])=>`<button class="journal-entry" data-action="detail" data-ep="${n}"><b>Ep. ${n}</b><span>${cleanText(String(t).slice(0,180))}</span></button>`).join(''):`<div class="gl-empty"><img src="/assets/atlas/nami.webp" alt="" width="72" height="72" loading="lazy" decoding="async"><p>Ancora nessun appunto. Apri la scheda di un episodio e scrivi la tua prima nota.</p></div>`}<button class="button small secondary" data-tab="episodes">Apri guida episodi</button></section>
+ <section class="paper-panel"><h3>${art('loot')} I miei tesori</h3>${favorites.length?`<div class="favorite-chips">${favorites.slice(0,50).map(n=>`<button data-action="detail" data-ep="${n}">★ Ep. ${n}</button>`).join('')}</div>`:`<div class="gl-empty"><img src="/assets/atlas/usopp.webp" alt="" width="72" height="72" loading="lazy" decoding="async"><p>Nessun episodio nei preferiti. Premi ★ accanto a una puntata per aggiungerla.</p></div>`}<div class="journal-date">${latest?'Ultima attività registrata: '+cleanText(latest):'Le date vengono registrate quando segni un nuovo episodio visto.'}</div><button class="button small secondary" data-tab="achievements">Visualizza ricompense</button></section></div>
  </div>`}
 function achievementView(){const wins=ACHIEVEMENTS.filter(x=>x.test()).length;return `<div class="section-shell">${sectionHeader('Ricompense del viaggio','Le ricompense sono traguardi simbolici, non premi acquistabili.')}
  <div class="achievement-head">${art('chest')}<div><b>${wins} / ${ACHIEVEMENTS.length}</b><span>Obiettivi conquistati</span></div></div>
@@ -535,7 +536,8 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
  <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
 function moreStats(){return `<div class="paper-panel extras-quick"><div><h3>Il viaggio continua</h3><p>${extra.favorites.length} episodi preferiti · ${notesSummary().length} note · ${ACHIEVEMENTS.filter(a=>a.test()).length} ricompense.</p></div><div class="row-buttons"><button class="button small secondary" data-tab="journal">Diario</button><button class="button small secondary" data-tab="achievements">Ricompense</button><button class="button small secondary" data-tab="settings">Impostazioni</button></div></div>`}
-async function loadCatalog(){try{const r=await fetch('/data/episodes.json',{cache:'no-cache'});if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={source:e.source||null,titleSource:e.titleSource||null,summarySource:e.summarySource||null,chapterSource:e.chapterSource||null,editorialSource:e.editorialSource||null,verifiedAt:e.verifiedAt||null,title:typeof e.title==='string'&&e.title.trim()?e.title:null,titleLanguage:e.titleLanguage||null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterDetails:Array.isArray(e.chapterDetails)?e.chapterDetails:[],chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,summary:typeof e.summary==='string'?e.summary:null,summaryStatus:e.summaryStatus||null,summaryLanguage:e.summaryLanguage||null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
+async function loadCatalog(){try{const r=await fetch('/data/episodes-index.json');if(!r.ok)throw Error('catalog unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid data');const obj={};for(const e of d.episodes){if(Number.isInteger(e.n)&&e.n>=1&&e.n<=BASE_MAX)obj[e.n]={title:typeof e.title==='string'&&e.title.trim()?e.title:null,chapter:typeof e.chapter==='string'?e.chapter:null,chapterStatus:e.chapterStatus||null,duration:typeof e.duration==='string'?e.duration:null,hasSummary:e.hasSummary?1:0,summaryStatus:e.summaryStatus||null,summary:null,chapterDetails:[],source:null,titleSource:null,summarySource:null,chapterSource:null,editorialSource:null,verifiedAt:null,summaryLanguage:null}}catalog=obj;render()}catch(e){console.warn('Catalog offline: fallback numerico',e)}}
+function ensureCatalogDetails(){if(catalogDetailsLoaded)return Promise.resolve(true);if(catalogDetailsPromise)return catalogDetailsPromise;catalogDetailsPromise=(async()=>{try{const r=await fetch('/data/episodes-details.json');if(!r.ok)throw Error('details unavailable');const d=await r.json();if(!Array.isArray(d.episodes))throw Error('invalid details');for(const e of d.episodes){const base=catalog[e.n];if(!base)continue;base.summary=typeof e.summary==='string'?e.summary:null;base.summaryLanguage=e.summaryLanguage||null;base.chapterDetails=Array.isArray(e.chapterDetails)?e.chapterDetails:[];base.source=e.source||null;base.titleSource=e.titleSource||null;base.summarySource=e.summarySource||null;base.chapterSource=e.chapterSource||null;base.editorialSource=e.editorialSource||null;base.verifiedAt=e.verifiedAt||null}catalogDetailsLoaded=true;return true}catch(e){console.warn('Dettagli catalogo non caricati',e);catalogDetailsPromise=null;return false}})();return catalogDetailsPromise}
 function trackWatched(n,nowWatched){extra.watchEdits[n]={value:!!nowWatched,at:Date.now()};if(nowWatched)extra.watchedAt[n]=new Date().toISOString();else delete extra.watchedAt[n]}
 /* Pacchetto A: rete di sicurezza progressi. Nessun dato viene eliminato:
    Annulla ripristina visti, date di visione ed edit di sincronizzazione

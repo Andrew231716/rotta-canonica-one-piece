@@ -1,7 +1,7 @@
 // Deterministic offline checks for catalog provenance, source coverage and release feed.
 import {readFile} from 'node:fs/promises';
 const read=async f=>JSON.parse(await readFile(f,'utf8'));
-const base=await read('data/episodes.json'),feed=await read('data/episodes-latest.json');
+const base=await read('data/episodes.json'),feed=await read('data/episodes-latest.json'),index=await read('data/episodes-index.json'),details=await read('data/episodes-details.json');
 const BASE=1155,url=s=>typeof s?.url==='string'&&/^https:\/\/[^\s]+$/.test(s.url);
 if(!Array.isArray(base.episodes)||base.episodes.length!==BASE)throw Error('Expected 1155 baseline episodes');
 let titles=0,summaries=0,chapters=0;
@@ -29,3 +29,11 @@ for(const e of feed.episodes){if(!Number.isInteger(e.number)||e.number<=BASE||e.
  if(e.classification!=='unverified'&&(!url(e.classificationReview)||!/^\d{4}-\d{2}-\d{2}$/.test(e.classificationReview?.checkedAt||'')))throw Error('Missing classification source '+e.number)}
 if(Number(feed.latest||BASE)!==latest)throw Error('Latest episode pointer is stale');
 console.log('Catalog provenance OK:',{episodes:BASE,titles,summaries,chapterMappings:chapters,newEpisodes:feed.episodes.length,latest});
+
+// Pacchetto B: indice leggero e dettagli devono rispecchiare episodes.json (rigenera: node scripts/build-catalog.mjs).
+if(!Array.isArray(index.episodes)||index.episodes.length!==BASE)throw Error('Indice leggero non allineato: rigenera con build-catalog');
+if(!Array.isArray(details.episodes)||details.episodes.length!==BASE)throw Error('Dettagli non allineati: rigenera con build-catalog');
+for(let i=0;i<BASE;i++){const ep=base.episodes[i],ix=index.episodes[i],dt=details.episodes[i];
+ if(ix.n!==ep.n||(ix.title||null)!==(ep.title||null)||(ix.chapter||null)!==(ep.chapter||null)||!!ix.hasSummary!==!!ep.summary)throw Error('Indice leggero stale episodio '+ep.n+': rigenera con build-catalog');
+ if(dt.n!==ep.n||(dt.summary||null)!==(ep.summary||null))throw Error('Dettagli stale episodio '+ep.n+': rigenera con build-catalog');}
+console.log('Catalogo diviso OK: indice leggero e dettagli allineati');
