@@ -80,8 +80,8 @@ assert.ok(core.includes('episodes-index'), 'indice nel core');
 // Dati intatti, bump, CSS F per ultimo
 assert.ok(!features.includes('localStorage.clear'));
 assert.ok(!app.includes('localStorage.clear'));
-assert.match(sw, /rotta-canonica-v46-package-f-1/);
-assert.match(html, /38f1/);
+assert.match(sw, /rotta-canonica-v47-package-g1-1/);
+assert.match(html, /38g1/);
 assert.ok(css.lastIndexOf('package-f-v39.css') > css.lastIndexOf('package-e-v38.css'), 'override F per ultimo');
 assert.match(css, /\.update-banner \.button\{min-height:48px/);
 console.log('Pacchetto F OK: routing, indietro, aggiornamento su tocco, offline onesto, dati intatti');

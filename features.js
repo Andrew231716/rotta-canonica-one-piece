@@ -983,6 +983,52 @@ document.addEventListener('input',e=>{
  document.getElementById('draft-status').textContent=ok?(Object.hasOwn(extra.noteDrafts,n)?'Bozza salvata sul dispositivo':'Nessuna modifica in bozza'):'Memoria non disponibile: esporta i progressi.';
 });
 
+
+/* Pacchetto G tappa 1: menu completo col pollice. Foglio dal basso con
+   tutte le sezioni reali; non crea voci di cronologia (routing F intatto),
+   la sezione Altro esistente resta raggiungibile come voce del menu. */
+const ALL_MENU_SECTIONS=[
+ ['path','Home','La tua rotta e Continua a guardare','compass'],
+ ['episodes','Episodi','Guida e ricerca puntate','episode'],
+ ['map','Mappa','Saghe e isole','map'],
+ ['recover','Recupera','Dal live action all’anime','locator'],
+ ['characters','Personaggi','Enciclopedia senza spoiler','spyglass'],
+ ['journal','Diario','Note, preferiti e voti','loot'],
+ ['achievements','Ricompense','Traguardi sbloccabili','chest'],
+ ['filler','Filler','Episodi fuori rotta','flag'],
+ ['stats','Progressi','Statistiche del viaggio','progress'],
+ ['settings','Impostazioni','Aspetto, backup e offline','wheel'],
+ ['more','Altro','Tutti i servizi insieme','treasure']
+];
+let allMenuReturnFocus=null;
+function closeAllMenu(){
+ document.querySelector('.all-menu-layer')?.remove();
+ document.getElementById('app')?.removeAttribute('inert');
+ document.querySelector('[data-action="open-all-menu"]')?.setAttribute('aria-expanded','false');
+ if(allMenuReturnFocus&&document.contains(allMenuReturnFocus))allMenuReturnFocus.focus({preventScroll:true});
+ allMenuReturnFocus=null;
+}
+function openAllMenu(){
+ closeAllMenu();
+ allMenuReturnFocus=document.activeElement;
+ const items=ALL_MENU_SECTIONS.map(([id,label,hint,asset])=>`<button type="button" class="all-menu-item ${tab===id?'active':''}" data-tab="${id}" aria-current="${tab===id?'page':'false'}">${art(asset,'all-menu-art')}<span class="all-menu-copy"><b>${label}</b><small>${hint}</small></span>${tab===id?'<span class="all-menu-here">Sei qui</span>':''}</button>`).join('');
+ document.body.insertAdjacentHTML('beforeend',`<div class="all-menu-layer" data-action="close-all-menu-bg"><div class="all-menu-sheet" role="dialog" aria-modal="true" aria-label="Tutte le sezioni" tabindex="-1"><div class="all-menu-head"><div><h2>Tutte le sezioni</h2><p>Tocca una sezione per andarci subito.</p></div><button type="button" class="all-menu-close" data-action="close-all-menu" aria-label="Chiudi il menu">✕</button></div><button type="button" class="all-menu-search" data-action="all-menu-search">${icon('search')} Cerca nella rotta</button><div class="all-menu-grid">${items}</div></div></div>`);
+ document.getElementById('app')?.setAttribute('inert','');
+ document.querySelector('[data-action="open-all-menu"]')?.setAttribute('aria-expanded','true');
+ document.querySelector('.all-menu-close')?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-action="open-all-menu"],[data-action="close-all-menu"],[data-action="close-all-menu-bg"],[data-action="all-menu-search"]');
+ const tabBtn=e.target.closest('.all-menu-item[data-tab]');
+ if(tabBtn){closeAllMenu();return} // setTab gestito dal listener principale
+ if(!t)return;
+ if(t.dataset.action==='open-all-menu'){e.preventDefault();openAllMenu()}
+ else if(t.dataset.action==='close-all-menu'){e.preventDefault();closeAllMenu()}
+ else if(t.dataset.action==='close-all-menu-bg'&&e.target===t){closeAllMenu()}
+ else if(t.dataset.action==='all-menu-search'){e.preventDefault();closeAllMenu();document.querySelector('[data-action="route-search"]')?.click()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.all-menu-layer'))closeAllMenu()});
+
 /* Pacchetto F: navigazione vera con indirizzo hash, indietro/avanti veri,
    ricarica sul posto, aggiornamento su tocco e offline onesto.
    Nessun dato viene eliminato: le rotte vivono solo nell'indirizzo. */

@@ -1,0 +1,31 @@
+/* Pacchetto G tappa 1: menu completo col pollice.
+   Caricato per ultimo nel bundle. Pulsanti grandi, chiaro e scuro,
+   safe-area iPhone, foglio scorrevole col dito. */
+.mobile-all-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;font-size:26px;line-height:1;font-weight:900}
+.all-menu-layer{position:fixed;inset:0;z-index:1400;background:rgba(7,30,43,.55);display:flex;align-items:flex-end;justify-content:center}
+.all-menu-sheet{width:min(640px,100%);max-height:min(88dvh,760px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff9e8;color:#1f3340;border:2px solid #7a5510;border-bottom:none;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(7,30,43,.35)}
+.all-menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.all-menu-head h2{margin:0;font-size:24px;line-height:1.15;color:#1f3340}
+.all-menu-head p{margin:4px 0 0;color:#405a68;font-size:15px;line-height:1.4}
+.all-menu-close{flex:0 0 auto;width:52px;height:52px;border-radius:16px;border:2px solid #7a5510;background:#fff;color:#1f3340;font-size:22px;font-weight:900;cursor:pointer}
+.all-menu-search{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;border-radius:16px;border:2px solid #0b3a4f;background:#0b3a4f;color:#fff8e3;font-size:17px;font-weight:800;cursor:pointer}
+.all-menu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.all-menu-item{min-height:84px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:18px;border:2px solid #c9b98a;background:#fff;color:#1f3340;cursor:pointer}
+.all-menu-item .all-menu-art{width:44px;height:44px;flex:0 0 auto;object-fit:contain}
+.all-menu-copy{display:grid;gap:2px;min-width:0}
+.all-menu-copy b{font-size:17px;line-height:1.15;overflow-wrap:break-word}
+.all-menu-copy small{font-size:13px;line-height:1.3;color:#405a68}
+.all-menu-item.active{border-color:#b3261e;background:#fdeceb;box-shadow:inset 0 0 0 2px #b3261e}
+.all-menu-here{margin-left:auto;flex:0 0 auto;background:#b3261e;color:#fff;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:900}
+html[data-color-scheme="dark"] .all-menu-sheet{background:#102f42;color:#f3eadb;border-color:#e9bc66}
+html[data-color-scheme="dark"] .all-menu-head h2{color:#f3eadb}
+html[data-color-scheme="dark"] .all-menu-head p{color:#c7d8df}
+html[data-color-scheme="dark"] .all-menu-close{background:#0a2739;color:#f3eadb;border-color:#e9bc66}
+html[data-color-scheme="dark"] .all-menu-search{background:#e9bc66;border-color:#e9bc66;color:#1f3340}
+html[data-color-scheme="dark"] .all-menu-item{background:#163a50;border-color:#2c5a70;color:#f3eadb}
+html[data-color-scheme="dark"] .all-menu-copy small{color:#c7d8df}
+html[data-color-scheme="dark"] .all-menu-item.active{border-color:#e9bc66;background:#0a2739;box-shadow:inset 0 0 0 2px #e9bc66}
+html[data-color-scheme="dark"] .all-menu-here{background:#e9bc66;color:#1f3340}
+@media (max-width:480px){.all-menu-here{display:none}.all-menu-item .all-menu-art{width:36px;height:36px}.all-menu-copy b{font-size:15px}.all-menu-item{padding:10px;gap:8px}}
+@media (max-width:380px){.all-menu-grid{grid-template-columns:1fr 1fr;gap:8px}.all-menu-item{min-height:92px;padding:10px;gap:8px}.all-menu-item .all-menu-art{width:36px;height:36px}.all-menu-copy b{font-size:16px}.all-menu-here{display:none}}
+@media (prefers-reduced-motion:no-preference){.all-menu-sheet{animation:all-menu-up .22s ease-out}@keyframes all-menu-up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
