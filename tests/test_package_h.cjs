@@ -29,5 +29,5 @@ const pairs=[['#405a68','#fdf6df'],['#c7d8df','#102f42'],['#17384a','#fff7e2'],[
 for(const [fg,bg] of pairs)assert.ok(ratio(fg,bg)>=4.5,`${fg} su ${bg}: ${ratio(fg,bg).toFixed(2)}`);
 // dati intatti: nessuna cancellazione chiavi
 assert.ok(!/localStorage\.(clear|removeItem)/.test(css));
-assert.match(html,/38h1/);assert.match(sw,/v50-package-h-1/);
+assert.match(html,/38i1/);assert.match(sw,/v51-package-i-1/);
 console.log('test_package_h ok');

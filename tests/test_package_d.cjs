@@ -55,6 +55,6 @@ assert.match(read('scripts/enrich-italian-wiki.mjs'), /titolotrad/, 'bot non reg
 for (const src of [features, app]) {
   assert.doesNotMatch(src, /localStorage\.clear|removeItem\(EXTRA_KEY|removeItem\(KEY/);
 }
-assert.match(html, /features\.js\?v=38h1/);
-assert.match(sw, /rotta-canonica-v50-package-h-1/);
+assert.match(html, /features\.js\?v=38i1/);
+assert.match(sw, /rotta-canonica-v51-package-i-1/);
 console.log('Pacchetto D OK: livelli, velo, ricerca, 1155 titoli, dati intatti');

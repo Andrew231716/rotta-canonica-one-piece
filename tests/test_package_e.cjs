@@ -58,6 +58,6 @@ for (const [fg, bg] of pairs) assert.ok(ratio(fg, bg) >= 4.5, `contrasto ${fg} s
 assert.ok(css.lastIndexOf('package-e-v38.css') > css.lastIndexOf('package-d-v37.css'), 'override E per ultimo');
 assert.match(css, /\.scheme-levels \.button\{min-height:48px/);
 assert.match(css, /html\[data-text-size="xlarge"\] \.shell\{zoom:1\.16\}/);
-assert.match(sw, /rotta-canonica-v50-package-h-1/);
-assert.match(html, /38h1/);
+assert.match(sw, /rotta-canonica-v51-package-i-1/);
+assert.match(html, /38i1/);
 console.log('Pacchetto E OK: tema, contrasto', pairs.length, 'coppie, dati intatti');
