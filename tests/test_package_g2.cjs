@@ -90,6 +90,6 @@ assert.match(css, /\.g2-saga-list\{display:grid/);
 const g2block = features.slice(features.indexOf('/* Pacchetto G tappa 2'), features.indexOf('/* Pacchetto G tappa 3'));
 assert.ok(!/localStorage|saveAll|saveExtra|watched\.(add|delete|clear)/.test(g2block), 'G2 sola lettura dei dati');
 assert.ok(!features.includes('localStorage.clear'));
-assert.match(sw, /rotta-canonica-v51-package-i-1/);
-assert.match(html, /38i1/);
+assert.match(sw, /rotta-canonica-v52-guarda-legale-1/);
+assert.match(html, /38j1/);
 console.log('Pacchetto G tappa 2 OK: percorso saghe, statistiche vere, dati intatti');

@@ -553,7 +553,7 @@ button,select{touch-action:manipulation}
 .legal-watch{margin:12px 0;padding:12px;border:1px solid #b88a50;border-radius:12px;background:linear-gradient(135deg,#eaf6f1,#f4e1bd)}
 .legal-watch>b{display:block;color:#23483f;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
 .legal-watch p{margin:6px 0 10px!important;color:#5c4a33}
-.legal-watch-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.legal-watch-links{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .legal-watch-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:9px;background:#0b3a4f;color:#fff8e6;font-size:13px;font-weight:900;text-align:center;text-decoration:none;box-shadow:0 3px 0 rgba(57,44,31,.35)}
 .legal-watch-links a:hover,.legal-watch-links a:focus-visible{background:#14536e;text-decoration:underline}
 @media(max-width:520px){.legal-watch-links{grid-template-columns:1fr}.legal-watch-links a{width:100%}}

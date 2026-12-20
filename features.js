@@ -208,10 +208,9 @@ function episodeListItem(n){const x=epInfo(n),lock=blocked(n),fave=extra.favorit
 function legalWatchMarkup(n){
  const links=[
   ['Crunchyroll','https://www.crunchyroll.com/it/search?q=One%20Piece'],
-  ['Netflix','https://www.netflix.com/search?q=One%20Piece'],
-  ['JustWatch Italia','https://www.justwatch.com/it/serie-tv/one-piece']
+  ['Netflix','https://www.netflix.com/search?q=One%20Piece']
  ];
- return `<section class="legal-watch" aria-label="Guarda legalmente episodio ${n}"><b>▶ Guarda legalmente</b><p>Apri una piattaforma ufficiale e cerca l’episodio ${n}. La disponibilità può cambiare per piattaforma e Paese; JustWatch ti mostra dove è disponibile in Italia.</p><div class="legal-watch-links">${links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Guarda One Piece episodio ${n} su ${label} (si apre in una nuova scheda)">${label} ↗</a>`).join('')}</div></section>`;
+ return `<section class="legal-watch" aria-label="Guarda legalmente episodio ${n}"><b>▶ Guarda legalmente</b><p>Apri una piattaforma ufficiale e cerca l’episodio ${n}. La disponibilità può cambiare per piattaforma e Paese.</p><div class="legal-watch-links">${links.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Guarda One Piece episodio ${n} su ${label} (si apre in una nuova scheda)">${label} ↗</a>`).join('')}</div></section>`;
 }
 function episodeDetail(n){routeModalOpened('episode',n);const request=++detailRequest;if(n<=BASE_MAX&&!catalogDetailsLoaded)ensureCatalogDetails().then(ok=>{if(ok&&request===detailRequest&&document.querySelector('.episode-detail'))episodeDetail(n)});
  const x=epInfo(n),lock=blocked(n),detailLock=detailBlocked(n),fav=extra.favorites.includes(n),rate=Number(extra.ratings[n]||0),text=extra.noteDrafts[n]??String(extra.notes[n]||''),done=watched.has(n);
