@@ -309,7 +309,7 @@ if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(reloadingForUpdate)return;reloadingForUpdate=true;location.reload();
  });
- window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js?v=38i1',{updateViaCache:'none'}).then(reg=>{
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js?v=38j1',{updateViaCache:'none'}).then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)showUpdateBanner(reg.waiting);
   reg.addEventListener('updatefound',()=>{
    const worker=reg.installing;if(!worker)return;
