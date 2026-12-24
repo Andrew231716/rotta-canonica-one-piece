@@ -36,5 +36,5 @@ assert.ok(!/localStorage\.(clear|removeItem)/.test(css));
 const app=read('app.js'),features=read('features.js');
 const pathView=app.slice(app.indexOf('function pathView()'),app.indexOf('function recoveryView()'));
 assert.ok(!pathView.includes('newEpisodesMarkup()'),'Nuove puntate non in Home');
-assert.match(html,/38j1/);assert.match(sw,/v52-guarda-legale-1/);
+assert.match(html,/38j2/);assert.match(sw,/v53-film-god-valley-1/);
 console.log('test_package_i ok');

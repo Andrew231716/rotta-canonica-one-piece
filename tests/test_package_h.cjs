@@ -29,5 +29,5 @@ const pairs=[['#405a68','#fdf6df'],['#c7d8df','#102f42'],['#17384a','#fff7e2'],[
 for(const [fg,bg] of pairs)assert.ok(ratio(fg,bg)>=4.5,`${fg} su ${bg}: ${ratio(fg,bg).toFixed(2)}`);
 // dati intatti: nessuna cancellazione chiavi
 assert.ok(!/localStorage\.(clear|removeItem)/.test(css));
-assert.match(html,/38j1/);assert.match(sw,/v52-guarda-legale-1/);
+assert.match(html,/38j2/);assert.match(sw,/v53-film-god-valley-1/);
 console.log('test_package_h ok');

@@ -146,3 +146,11 @@ html[data-color-scheme] body .shell.shell .gl-atlas-top .gl-atlas-kicker,
 html[data-color-scheme] body .shell.shell .gl-atlas-stage .gl-atlas-kicker{color:#e9bc66!important}
 html[data-color-scheme] body .modal-layer.modal-layer .legal-watch.legal-watch .legal-watch-links a{
   background:#0b3a4f!important;color:#fff8e3!important}
+
+/* Sezione Film / God Valley */
+.film-card{max-width:720px}
+.film-card .film-badge{display:inline-block;background:#0b3a4f;color:#fff8e3!important;text-shadow:none;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:.4px;margin-bottom:10px}
+.film-card h3{overflow-wrap:anywhere}
+.film-date{font-size:16px!important}
+.film-card .button{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+html[data-color-scheme] body .film-card .film-badge{color:#fff8e3!important;text-shadow:none!important}

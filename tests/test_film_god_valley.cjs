@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('assert');
+const app=fs.readFileSync('app.js','utf8'),feat=fs.readFileSync('features.js','utf8'),css=fs.readFileSync('app-v35.css','utf8');
+assert(app.includes("films:filmsView")&&app.includes("'films'"));
+assert(feat.includes('ONE PIECE FILM GOD VALLEY'));
+assert(feat.includes('6 agosto 2027'));
+assert(feat.includes('THE ONE PIECE'));
+assert(feat.includes('https://www.toei-animation.com/one-piece-film-god-valley-released-date-2027/'));
+assert(feat.includes("films:'film'"));
+assert(!/justwatch|animesaturn/i.test(app+feat));
+assert(feat.includes('crunchyroll.com')&&feat.includes('netflix.com'));
+assert(css.includes('.film-card'));
+console.log('film god valley ok');

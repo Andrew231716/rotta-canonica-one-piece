@@ -44,6 +44,6 @@ assert.match(css, /\.all-menu-grid\{display:grid/);
 assert.ok(!features.includes('localStorage.clear'));
 assert.ok(!app.includes('localStorage.clear'));
 assert.ok(!menuBlock.includes('localStorage'), 'menu non tocca i dati');
-assert.match(sw, /rotta-canonica-v52-guarda-legale-1/);
-assert.match(html, /38j1/);
+assert.match(sw, /rotta-canonica-v53-film-god-valley-1/);
+assert.match(html, /38j2/);
 console.log('Pacchetto G tappa 1 OK: menu completo col pollice, Altro preservata, dati intatti');
