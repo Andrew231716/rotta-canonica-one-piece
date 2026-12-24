@@ -565,8 +565,21 @@ function settingsView(){return `<div class="section-shell">${sectionHeader('Impo
  <section class="paper-panel"><h3>${art('episode')} Archivio episodi</h3>${(()=>{const cov=catalogCoverage();return `<p class="smallprint">Catalogo: titoli verificati ${cov.titles} su ${cov.total}, capitoli manga ${cov.chapters} su ${cov.total}, sinossi ${cov.summaries} su ${cov.total}. I dati mancanti restano segnalati nelle schede.</p>`})()}<p>Archivio verificato 1–1155; nuove uscite consultabili fino all’episodio ${MAX}. I titoli, le sinossi e le pagine manga riportano la fonte direttamente nella scheda.</p><button class="button small secondary" data-action="catalog-import">Importa metadati (JSON)</button><p class="smallprint">Le puntate 1156 e successive restano fuori dal percorso canonico finché la classificazione non viene documentata.</p></section>
  ${offlinePanelMarkup()}<section class="paper-panel pwa-install-panel"><h3>${art('map')} Installa su iPhone</h3><ol class="ios-install-steps"><li>Apri Rotta Canonica in <b>Safari</b>, non nel browser interno di un social.</li><li>Tocca <b>Condividi</b> e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b> e apri l’app dalla nuova icona.</li></ol><p>Per l’uso offline, apri una volta l’app con la connessione attiva: la preparazione avviene in sottofondo (peso e limite dichiarati qui sopra). Il feed delle nuove puntate viene aggiornato quando torni online.</p><p class="smallprint">L’accesso email non trasferisce progressi o preferiti tra dispositivi. Per farlo manualmente usa Esporta/Importa backup.</p></section>
  <section class="paper-panel"><h3>${art('compass')} Fonti e attribuzioni</h3><p>I titoli e le sinossi italiane sono tratti dalle schede della community di One Piece Wiki Italia; le corrispondenze capitolo/pagina sono tratte da Template:WC. Le attribuzioni e le revisioni sono conservate nei metadati delle singole schede.</p><p>I contenuti della community Fandom sono disponibili con licenza <b>CC BY-SA 3.0</b>, salvo diversa indicazione. I titoli Jikan/MyAnimeList sono usati solo come fallback quando manca una scheda italiana.</p><div class="attribution-links"><a href="https://onepiece.fandom.com/it/wiki/Episodi_e_film" target="_blank" rel="noopener noreferrer">One Piece Wiki Italia</a><a href="https://onepiece.fandom.com/wiki/Template:WC" target="_blank" rel="noopener noreferrer">Template:WC</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Licenza CC BY-SA 3.0</a></div><p class="smallprint">Rotta Canonica è un progetto fan non ufficiale e non è affiliato a Eiichirō Oda, Shueisha, Toei Animation o Fandom.</p></section></div></div>`}
+
+/* Sezione Film: separata da anime, manga e THE ONE PIECE.
+   Solo annuncio ufficiale, nessuno spoiler aggiuntivo. */
+function filmsView(){return `<div class="section-shell"><div class="section-header"><div><h2>Film</h2><p>I film stanno in una sezione a parte: non si mescolano con anime, manga e THE ONE PIECE.</p></div></div>
+ <article class="paper-panel film-card">
+  <span class="film-badge">Annunciato ufficialmente</span>
+  <h3>ONE PIECE FILM GOD VALLEY</h3>
+  <p class="film-date"><b>Uscita nei cinema giapponesi: 6 agosto 2027.</b></p>
+  <p>Annunciato durante lo stage One Piece di Jump Festa 2027.</p>
+  <p>Nel suo messaggio ufficiale del 20 dicembre 2026, Eiichiro Oda ha detto che, una volta lasciato Elbaph, inizierà a disegnare gli sviluppi finali decisi fin dall’inizio della serie.</p>
+  <p class="smallprint">Qui trovi solo quanto annunciato ufficialmente, senza spoiler aggiuntivi. La data italiana non è ancora stata annunciata.</p>
+  <div class="row-buttons"><a class="button small primary" href="https://www.toei-animation.com/one-piece-film-god-valley-released-date-2027/" target="_blank" rel="noopener noreferrer">Annuncio ufficiale Toei Animation</a></div>
+ </article></div>`}
 function moreView(){if(isAtlas())return atlasLanding(getNext());return `<div class="section-shell">${sectionHeader('Tutti i servizi','Ogni sezione della tua avventura, sempre a portata di mano.')}
- <div class="more-menu">${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('quiz','Quiz','Domande senza spoiler','spyglass')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
+ <div class="more-menu">${toolTile('films','Film','Film separati da anime e manga','episode')}${toolTile('journal','Diario di bordo','Note e preferiti','loot')}${toolTile('characters','Personaggi','Enciclopedia senza spoiler','spyglass')}${toolTile('achievements','Ricompense','Traguardi sbloccabili','chest')}${toolTile('filler','Filler','Episodi fuori rotta','flag')}${toolTile('stats','Progressi','Statistiche del viaggio','progress')}${toolTile('quiz','Quiz','Domande senza spoiler','spyglass')}${toolTile('settings','Impostazioni','Backup e protezione dati','wheel')}</div></div>`}
 /* Pacchetto G tappa 2: percorso saghe e statistiche arricchite.
    Solo lettura dei dati esistenti (visti, date di visione, voti,
    preferiti, note): nessun dato eliminato, nessuna nuova chiave. */
@@ -1609,6 +1622,7 @@ const ALL_MENU_SECTIONS=[
  ['episodes','Episodi','Guida e ricerca puntate','episode'],
  ['map','Mappa','Saghe e isole','map'],
  ['recover','Recupera','Dal live action all’anime','locator'],
+ ['films','Film','Film separati da anime e manga','episode'],
  ['characters','Personaggi','Enciclopedia senza spoiler','spyglass'],
  ['journal','Diario','Note, preferiti e voti','loot'],
  ['achievements','Ricompense','Traguardi sbloccabili','chest'],
@@ -1650,7 +1664,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelec
 /* Pacchetto F: navigazione vera con indirizzo hash, indietro/avanti veri,
    ricarica sul posto, aggiornamento su tocco e offline onesto.
    Nessun dato viene eliminato: le rotte vivono solo nell'indirizzo. */
-const ROUTE_SLUGS={path:'rotta',episodes:'episodi',map:'mappa',recover:'recupera',filler:'filler',stats:'progressi',characters:'personaggi',journal:'diario',achievements:'ricompense',settings:'impostazioni',more:'altro',quiz:'quiz'};
+const ROUTE_SLUGS={path:'rotta',episodes:'episodi',map:'mappa',recover:'recupera',filler:'filler',stats:'progressi',characters:'personaggi',journal:'diario',achievements:'ricompense',settings:'impostazioni',more:'altro',quiz:'quiz',films:'film'};
 const ROUTE_TABS=Object.fromEntries(Object.entries(ROUTE_SLUGS).map(([t,s])=>[s,t]));
 let applyingRoute=false,modalRoute=null,lastRouteHash=null,routeScrollTimer=null;
 function routeParams(pairs){const p=new URLSearchParams();for(const[k,v]of pairs)if(v!==null&&v!==undefined&&v!==''&&v!==false)p.set(k,String(v));const s=p.toString();return s?'?'+s:''}
@@ -1729,7 +1743,7 @@ function applyRoute(route,state={},opts={}){
    characterSort=['saga','name','unlock'].includes(route.params.get('ordine'))?route.params.get('ordine'):'saga';
   }
   render();
-  const names={path:'La tua rotta',episodes:'Guida episodi',map:'Mappa',recover:'Live action',filler:'Filler',stats:'Progressi',characters:'Personaggi',journal:'Diario',achievements:'Ricompense',settings:'Impostazioni',more:'Altre sezioni',quiz:'Quiz'};
+  const names={path:'La tua rotta',episodes:'Guida episodi',map:'Mappa',recover:'Live action',filler:'Filler',stats:'Progressi',characters:'Personaggi',journal:'Diario',achievements:'Ricompense',settings:'Impostazioni',more:'Altre sezioni',quiz:'Quiz',films:'Film'};
   document.title=(names[tab]||'Rotta Canonica')+' — Rotta Canonica';
   if(route.detail){modalRoute={kind:'episode',n:route.detail};episodeDetail(route.detail)}
   else if(route.character){

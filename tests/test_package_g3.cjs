@@ -9,7 +9,7 @@ const sw = read('service-worker.js'), css = read('app-v35.css'), gcss = read('pa
 assert.match(features, /\['quiz','Quiz','Domande senza spoiler','spyglass'\]/);
 assert.match(features, /quiz:'quiz'/);
 assert.match(app, /quiz:quizView/);
-assert.match(app, /'more','quiz'\]\.includes\(t\)/);
+assert.match(app, /'more','quiz','films'\]\.includes\(t\)/);
 for (const label of ['Saghe e archi','Personaggi ciurma','Episodi e titoli','Misto','Facile','Normale','Difficile',
   'Fino a 10 domande','solo dai dati veri del catalogo','Ancora pochi dati per questa categoria',
   'Record separati per categoria e difficoltà','I tuoi record'])
@@ -150,7 +150,7 @@ assert.match(gcss, /\.g3-btn\{min-height:48px\}/);
 assert.match(gcss, /\.g3-option\{min-height:52px/);
 assert.match(gcss, /html\[data-color-scheme="dark"\] \.g3-feedback/);
 assert.ok(css.lastIndexOf('package-g3-v42.css') > css.lastIndexOf('package-g2-v41.css'), 'override G3 per ultimo');
-assert.match(sw, /rotta-canonica-v52-guarda-legale-1/);
-assert.match(html, /38j1/);
+assert.match(sw, /rotta-canonica-v53-film-god-valley-1/);
+assert.match(html, /38j2/);
 assert.ok(!features.includes('localStorage.clear'), 'nessuna cancellazione dati');
 console.log('Pacchetto G tappa 3 OK: quiz anti-spoiler, record, promemoria onesto, dati intatti');

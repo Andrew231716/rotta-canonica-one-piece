@@ -39,7 +39,7 @@ const index = read('index.html');
 assert.ok(index.includes('/crew-techniques.js?v=39.0a5'));
 assert.ok(read('app-v35.css').includes('crew-techniques.css')); // Pacchetto B: nel bundle unico
 const sw = read('service-worker.js');
-assert.ok(sw.includes('rotta-canonica-v52-guarda-legale-1'));
+assert.ok(sw.includes('rotta-canonica-v53-film-god-valley-1'));
 assert.ok(sw.includes('"/crew-techniques.js"') && sw.includes('/app-v35.css')); // css tecniche nel bundle
 assert.ok(sw.includes('"/crew-techniques.js"') && sw.includes('"/app-v35.css"'));
 console.log('PASS: ' + moves.length + ' techniques, 10 crew members, local artwork, episode metadata and spoiler/offline integration.');
