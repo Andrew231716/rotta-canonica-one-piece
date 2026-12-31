@@ -1,7 +1,7 @@
 // Detect newly aired episodes only. Never infer manga canon/filler status from Jikan.
 // If the Jikan API is unreachable after retries, warn and exit 0: the next scheduled run retries.
 import {readFile,writeFile} from 'node:fs/promises';
-const OUT='data/episodes-latest.json',BASE=1155,API='https://api.jikan.moe/v4/anime/21/episodes';
+const OUT='data/episodes-latest.json',BASE=1155,API='https://jikan.lucashdo.com/v4/anime/21/episodes';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function getPage(page){for(let retry=0;retry<4;retry++){
  try{const r=await fetch(API+'?page='+page,{headers:{Accept:'application/json','User-Agent':'RottaCanonicaWeeklyChecker/1.1'},signal:AbortSignal.timeout(20000)});
