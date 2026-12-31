@@ -1,7 +1,7 @@
 // Source-aware episode metadata enrichment; no invented chapters, synopses, or anime/manga classifications.
 import {readFile,writeFile} from 'node:fs/promises';
 const DEST='data/episodes.json';
-const JIKAN='https://api.jikan.moe/v4/anime/21/episodes';
+const JIKAN='https://jikan.lucashdo.com/v4/anime/21/episodes';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function page(n){for(let attempt=0;attempt<4;attempt++){
  try{const r=await fetch(JIKAN+'?page='+n,{headers:{Accept:'application/json','User-Agent':'RottaCanonica-EditorialImporter/1.0'}});if(r.status===429||r.status>=500){await wait((attempt+1)*2300);continue}if(!r.ok)throw Error('Jikan status '+r.status);const j=await r.json();if(!Array.isArray(j.data))throw Error('Episodi mancanti');return j}catch(e){if(attempt===3)throw e;await wait(1700*(attempt+1))}}
